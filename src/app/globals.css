@@ -1,0 +1,205 @@
+@import 'tailwindcss';
+
+/*
+ * Reconly design system
+ * Personality: precise, trustworthy, quiet. Ledger green accent on cool slate neutrals,
+ * amber for exceptions, red for discrepancies. Money always uses tabular figures.
+ * All colours are tokens; components never hard-code hex values.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Ledger: brand accent */
+  --color-ledger-50: #edfaf5;
+  --color-ledger-100: #d3f3e6;
+  --color-ledger-200: #a9e5cf;
+  --color-ledger-300: #73d0b3;
+  --color-ledger-400: #3db493;
+  --color-ledger-500: #18987a;
+  --color-ledger-600: #0e7c66;
+  --color-ledger-700: #0c6353;
+  --color-ledger-800: #0d4f44;
+  --color-ledger-900: #0c4139;
+
+  /* Ink: navigation surfaces */
+  --color-ink-800: #1a2233;
+  --color-ink-900: #111827;
+  --color-ink-950: #0b1120;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 8px -2px rgb(15 23 42 / 0.06);
+  --shadow-pop: 0 4px 12px -2px rgb(15 23 42 / 0.12), 0 12px 32px -8px rgb(15 23 42 / 0.18);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-in: fade-in 160ms var(--ease-out-quint);
+  --animate-fade-out: fade-out 120ms ease-in;
+  --animate-dialog-in: dialog-in 220ms var(--ease-out-quint);
+  --animate-dialog-out: dialog-out 140ms ease-in;
+  --animate-pop-in: pop-in 160ms var(--ease-out-quint);
+  --animate-pop-out: pop-out 110ms ease-in;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -48%) scale(0.97);
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: translate(-50%, -49%) scale(0.98);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(-3px);
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+
+/* Semantic tokens: light */
+:root {
+  --background: var(--color-slate-50);
+  --surface: #ffffff;
+  --surface-muted: var(--color-slate-100);
+  --foreground: var(--color-slate-900);
+  --muted-foreground: var(--color-slate-500);
+  --border: var(--color-slate-200);
+  --border-strong: var(--color-slate-300);
+  --ring: var(--color-ledger-500);
+  --accent: var(--color-ledger-600);
+  --accent-foreground: #ffffff;
+  --accent-soft: var(--color-ledger-50);
+  /* Chart series (validated: CVD separation + contrast vs the light surface) */
+  --series-matched: #00876a;
+  --series-unmatched: #d97706;
+  --chart-grid: var(--color-slate-200);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0b1120;
+  --surface: #111a2b;
+  --surface-muted: #172235;
+  --foreground: var(--color-slate-100);
+  --muted-foreground: var(--color-slate-400);
+  --border: #1f2c42;
+  --border-strong: #2b3a54;
+  --ring: var(--color-ledger-500);
+  --accent: var(--color-ledger-500);
+  --accent-foreground: #ffffff;
+  --accent-soft: rgb(24 152 122 / 0.14);
+  /* Dark-mode steps, validated against the dark surface */
+  --series-matched: #1aa384;
+  --series-unmatched: #d6801a;
+  --chart-grid: #1f2c42;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-ledger-200);
+    color: var(--color-slate-900);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Money and references: mono with tabular figures so columns line up. */
+  .money {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--surface-muted) 25%,
+      var(--border) 37%,
+      var(--surface-muted) 63%
+    );
+    background-size: 400% 100%;
+    animation: var(--animate-shimmer);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
