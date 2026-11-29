@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react'
 
-const CHANGE_EVENT = 'rc-storage-change'
+const CHANGE_EVENT = 'pp-storage-change'
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener('storage', onChange)

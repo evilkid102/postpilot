@@ -8,8 +8,8 @@ export default function TermsPage() {
     <LegalPage title="Terms of Service">
       <h2>1. The service</h2>
       <p>
-        Reconly (“we”) is operated by [Company name], [address]. These terms govern your use of the
-        Reconly website and application.
+        PostPilot (“we”) is operated by [Company name], [address]. These terms govern your use of
+        the PostPilot website and application.
       </p>
       <h2>2. Accounts</h2>
       <p>

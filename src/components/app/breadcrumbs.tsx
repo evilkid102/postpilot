@@ -8,27 +8,16 @@ import { SEGMENT_LABELS } from './nav-items'
 interface BreadcrumbsProps {
   slug: string
   workspaceName: string
-  entities: Array<{ id: string; name: string }>
 }
 
-export function Breadcrumbs({ slug, workspaceName, entities }: BreadcrumbsProps) {
+export function Breadcrumbs({ slug, workspaceName }: BreadcrumbsProps) {
   const pathname = usePathname()
   const base = `/w/${slug}`
   const segments = pathname.slice(base.length).split('/').filter(Boolean)
-  const entityName = new Map(entities.map((e) => [e.id, e.name]))
-
-  const crumbs: Array<{ href: string; label: string }> = []
-  segments.forEach((segment, i) => {
-    if (segment === 'c') return // "/c/<id>" renders as the client's name
-    const href = `${base}/${segments.slice(0, i + 1).join('/')}`
-    const isEntity = segments[i - 1] === 'c'
-    crumbs.push({
-      href: isEntity ? `${href}/reconcile` : href,
-      label: isEntity
-        ? (entityName.get(segment) ?? 'Client')
-        : (SEGMENT_LABELS[segment] ?? 'Details'),
-    })
-  })
+  const crumbs = segments.map((segment, i) => ({
+    href: `${base}/${segments.slice(0, i + 1).join('/')}`,
+    label: SEGMENT_LABELS[segment] ?? 'Details',
+  }))
   const shown = crumbs.length ? crumbs : [{ href: base, label: 'Overview' }]
 
   return (

@@ -13,19 +13,24 @@ export interface NotificationItem {
   metadata: Record<string, unknown>
 }
 
-const SEEN_KEY = 'rc-notifications-seen'
+const SEEN_KEY = 'pp-notifications-seen'
+
+const quoted = (m: Record<string, unknown>) => (m.title ? `“${String(m.title)}”` : 'A post')
 
 const ACTION_LABELS: Record<string, (m: Record<string, unknown>) => string> = {
-  'recon.run': (m) =>
-    `Reconciliation run: ${m.suggestions ?? 0} suggestions, ${m.openExceptions ?? 0} exceptions`,
-  'match.confirmed': (m) => `Invoice ${m.invoice ?? ''} reconciled (${m.kind ?? 'match'})`,
-  'match.undone': () => 'A match was undone',
-  'import.completed': (m) => `${m.rows ?? 0} bank lines imported from ${m.fileName ?? 'a file'}`,
-  'invoice.created': (m) =>
-    `Invoice ${m.invoiceNumber ?? ''} added for ${m.supplier ?? 'a supplier'}`,
-  'exception.resolved': () => 'An exception was resolved',
-  'member.joined': () => 'A new teammate joined the firm',
-  'member.invited': (m) => `${m.email ?? 'Someone'} was invited`,
+  'post.client_approved': (m) => `${String(m.reviewer ?? 'The client')} approved ${quoted(m)}`,
+  'post.changes_requested': (m) =>
+    `${String(m.reviewer ?? 'The client')} asked for changes to ${quoted(m)}`,
+  'post.client_commented': (m) => `${String(m.reviewer ?? 'The client')} commented on ${quoted(m)}`,
+  'post.submitted': (m) => `${quoted(m)} was sent for review`,
+  'post.published': (m) => `${quoted(m)} was published`,
+  'publish.failed': (m) => `Publishing ${quoted(m)} failed: ${String(m.error ?? 'see Publishing')}`,
+  'publish.retried': (m) => `Publishing ${quoted(m)} was retried`,
+  'metrics.imported': (m) => `${String(m.rows ?? 0)} analytics rows imported`,
+  'review_link.created': (m) => `Review link created for ${String(m.label ?? 'a client')}`,
+  'ai.drafted': (m) => `${String(m.count ?? 0)} drafts generated from a brief`,
+  'member.joined': () => 'A new teammate joined the agency',
+  'member.invited': (m) => `${String(m.email ?? 'Someone')} was invited`,
   'workspace.created': () => 'Workspace created',
 }
 

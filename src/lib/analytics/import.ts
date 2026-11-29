@@ -113,13 +113,18 @@ export function parseMetricsCsv(
   parsed.data.slice(0, MAX_METRIC_ROWS).forEach((record, index) => {
     const line = index + 2 // header is line 1
     const date = parseDate(record[map.date!] ?? '', opts.dayFirst ?? true)
-    const channel = map.channel ? parseChannel(record[map.channel] ?? '') : (opts.fallbackChannel ?? null)
+    const channel = map.channel
+      ? parseChannel(record[map.channel] ?? '')
+      : (opts.fallbackChannel ?? null)
     const impressions = parseCount(record[map.impressions!])
     const engagements = parseCount(map.engagements ? record[map.engagements] : undefined)
     const clicks = parseCount(map.clicks ? record[map.clicks] : undefined)
     if (!date) return errors.push({ line, message: 'Unreadable date.' })
     if (!channel)
-      return errors.push({ line, message: `Unknown channel. Use one of: ${CHANNEL_ORDER.join(', ')}.` })
+      return errors.push({
+        line,
+        message: `Unknown channel. Use one of: ${CHANNEL_ORDER.join(', ')}.`,
+      })
     if (impressions === null || engagements === null || clicks === null)
       return errors.push({ line, message: 'Counts must be whole, non-negative numbers.' })
     rows.push({
@@ -132,7 +137,10 @@ export function parseMetricsCsv(
     })
   })
   if (parsed.data.length > MAX_METRIC_ROWS)
-    errors.push({ line: MAX_METRIC_ROWS + 2, message: `Only the first ${MAX_METRIC_ROWS} rows are imported.` })
+    errors.push({
+      line: MAX_METRIC_ROWS + 2,
+      message: `Only the first ${MAX_METRIC_ROWS} rows are imported.`,
+    })
   return { rows, errors, missingColumns: [] }
 }
 

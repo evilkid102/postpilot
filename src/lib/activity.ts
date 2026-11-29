@@ -6,8 +6,8 @@ interface ActivityInput {
   workspaceId: string
   actorId: string
   action: string
-  /** The client (entity) the action relates to, if any. */
-  entityId?: string
+  /** The client brand the action relates to, if any. */
+  brandId?: string
   metadata?: Record<string, Json>
 }
 
@@ -21,7 +21,7 @@ export async function logActivity(input: ActivityInput): Promise<void> {
     workspace_id: input.workspaceId,
     actor_id: input.actorId,
     action: input.action,
-    entity_id: input.entityId ?? null,
+    brand_id: input.brandId ?? null,
     metadata: input.metadata ?? {},
   })
   if (error) console.error(`[activity] failed to record ${input.action}: ${error.code}`)

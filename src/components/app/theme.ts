@@ -1,4 +1,4 @@
-const THEME_KEY = 'rc-theme'
+const THEME_KEY = 'pp-theme'
 
 export function toggleTheme(): void {
   const isDark = document.documentElement.classList.toggle('dark')

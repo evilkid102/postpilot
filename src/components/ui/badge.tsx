@@ -9,7 +9,7 @@ const badgeVariants = cva(
       tone: {
         neutral: 'border-border bg-surface-muted text-muted-foreground',
         accent:
-          'border-ledger-200 bg-ledger-50 text-ledger-700 dark:border-ledger-900 dark:bg-ledger-500/10 dark:text-ledger-300',
+          'border-signal-200 bg-signal-50 text-signal-700 dark:border-signal-900 dark:bg-signal-500/10 dark:text-signal-300',
         green:
           'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-300',
         amber:

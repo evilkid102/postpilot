@@ -54,7 +54,10 @@ export function demoRewrite(request: RewriteRequest): string {
     case 'friendlier':
       return truncate(`Hey friends! ${text}`, request.maxCaptionLength)
     case 'professional':
-      return truncate(text.replace(/!+/g, '.').replace(/\s*[\u{1F300}-\u{1FAFF}]/gu, ''), request.maxCaptionLength)
+      return truncate(
+        text.replace(/!+/g, '.').replace(/\s*[\u{1F300}-\u{1FAFF}]/gu, ''),
+        request.maxCaptionLength,
+      )
     case 'cta':
       return truncate(`${text}\n\nLearn more via the link in our bio.`, request.maxCaptionLength)
   }

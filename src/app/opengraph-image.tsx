@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-export const alt = 'Reconly: invoice and bank reconciliation for bookkeepers'
+export const alt = 'PostPilot: social content planning with client approvals'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -15,8 +15,8 @@ export default function OpenGraphImage() {
         justifyContent: 'space-between',
         padding: 72,
         background:
-          'radial-gradient(55% 60% at 85% 10%, rgba(24,152,122,0.45), transparent 70%), #0b1120',
-        color: '#f8fafc',
+          'radial-gradient(55% 60% at 85% 10%, rgba(49,86,245,0.55), transparent 70%), #0c0c0e',
+        color: '#fafafa',
         fontFamily: 'sans-serif',
       }}
     >
@@ -27,28 +27,41 @@ export default function OpenGraphImage() {
           style={{
             width: 56,
             height: 56,
-            borderRadius: 14,
-            background: '#0e7c66',
+            borderRadius: 16,
+            background: '#3156F5',
             display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'flex-end',
+            padding: 8,
           }}
-        />
-        Reconly
+        >
+          <div
+            style={{
+              width: 14,
+              height: 14,
+              borderRadius: 7,
+              background: '#FFB020',
+              display: 'flex',
+            }}
+          />
+        </div>
+        PostPilot
       </div>
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
-          fontSize: 78,
+          fontSize: 80,
           fontWeight: 700,
-          lineHeight: 1.04,
+          lineHeight: 1.02,
           letterSpacing: -2,
         }}
       >
-        <div>Reconcile in minutes.</div>
-        <div style={{ color: '#73d0b3' }}>Review only exceptions.</div>
+        <div>Plan content with clients,</div>
+        <div style={{ color: '#93b0ff' }}>not around them.</div>
       </div>
-      <div style={{ fontSize: 28, color: '#94a3b8' }}>
-        Invoice ↔ bank matching · duplicates · partial payments · every client
+      <div style={{ fontSize: 28, color: '#a1a1aa' }}>
+        Content calendar · realistic previews · no-login client approvals
       </div>
     </div>,
     size,

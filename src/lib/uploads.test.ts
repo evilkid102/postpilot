@@ -15,7 +15,10 @@ describe('validateUpload', () => {
 
   test('rejects SVG and HTML even when named like an image (content is what counts)', () => {
     const svg = new TextEncoder().encode('<svg onload="alert(1)"></svg>')
-    expect(validateUpload(svg)).toEqual({ ok: false, error: 'Upload a PNG, JPEG, WebP or GIF image.' })
+    expect(validateUpload(svg)).toEqual({
+      ok: false,
+      error: 'Upload a PNG, JPEG, WebP or GIF image.',
+    })
   })
 
   test('rejects PDFs, empty and oversized files', () => {

@@ -19,9 +19,6 @@ export async function inviteMember(slug: string, input: unknown) {
   return runWorkspaceAction(slug, 'team.invite', async (ctx) => {
     assertCan(ctx, 'team.manage')
     const values = inviteSchema.parse(input)
-    if (values.role === 'admin' && !ctx.limits.has_admin_role) {
-      return fail('upgrade_required', 'The admin role is available on the Business plan.')
-    }
 
     const supabase = await createClient()
     const [{ count: members }, { count: pending }] = await Promise.all([
@@ -63,8 +60,8 @@ export async function inviteMember(slug: string, input: unknown) {
     const link = `${publicEnv.appUrl}/invite/${invitation.token}`
     const delivery = await sendEmail({
       to: values.email,
-      subject: `${ctx.user.fullName || 'A teammate'} invited you to ${ctx.workspace.name} on Reconly`,
-      text: `You've been invited to join ${ctx.workspace.name} on Reconly.\n\nAccept the invitation: ${link}\n\nThis link expires in 7 days.`,
+      subject: `${ctx.user.fullName || 'A teammate'} invited you to ${ctx.workspace.name} on PostPilot`,
+      text: `You've been invited to join ${ctx.workspace.name} on PostPilot.\n\nAccept the invitation: ${link}\n\nThis link expires in 7 days.`,
     })
     await logActivity({
       workspaceId: ctx.workspace.id,
@@ -96,8 +93,6 @@ export async function changeRole(slug: string, userId: string, role: unknown) {
   return runWorkspaceAction(slug, 'team.role', async (ctx) => {
     assertCan(ctx, 'team.manage')
     const nextRole = roleSchema.parse(role)
-    if (nextRole === 'admin' && !ctx.limits.has_admin_role)
-      return fail('upgrade_required', 'The admin role is available on the Business plan.')
     if (userId === ctx.user.id) return fail('forbidden', 'You can’t change your own role.')
     const supabase = await createClient()
     const { data, error } = await supabase

@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 /**
  * Rebuilds the public demo workspace. Called nightly by Vercel Cron (see vercel.json), which sends
- * `Authorization: Bearer $CRON_SECRET`. Keeps any existing demo agents as members.
+ * `Authorization: Bearer $CRON_SECRET`. Keeps any existing demo team members.
  */
 export async function GET(request: NextRequest) {
   const secret = optionalEnv('CRON_SECRET')
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
 
   const { error } = await db.rpc('seed_demo_workspace', {
     p_owner: owner.id,
-    p_agents: (agents ?? []).map((a) => a.user_id),
+    p_members: (agents ?? []).map((a) => a.user_id),
   })
   if (error) {
     console.error('[cron.reset-demo]', error.code)

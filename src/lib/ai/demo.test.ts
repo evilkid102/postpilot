@@ -30,8 +30,12 @@ describe('demo AI', () => {
 
   test('rewrites captions for each style', () => {
     const caption = 'We are open late! Come by tonight. Great vibes.'
-    expect(demoRewrite({ caption, style: 'shorter', voice: '', maxCaptionLength: 2200 })).toBe('We are open late.')
-    expect(demoRewrite({ caption, style: 'cta', voice: '', maxCaptionLength: 2200 })).toMatch(/link in our bio/)
+    expect(demoRewrite({ caption, style: 'shorter', voice: '', maxCaptionLength: 2200 })).toBe(
+      'We are open late.',
+    )
+    expect(demoRewrite({ caption, style: 'cta', voice: '', maxCaptionLength: 2200 })).toMatch(
+      /link in our bio/,
+    )
   })
 })
 

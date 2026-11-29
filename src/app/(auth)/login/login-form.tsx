@@ -45,7 +45,7 @@ export function LoginForm({ next, notice, isDemoAvailable }: LoginFormProps) {
         title="Welcome back"
         subtitle={
           <>
-            New to Reconly?{' '}
+            New to PostPilot?{' '}
             <Link href="/signup" className="text-accent font-medium hover:underline">
               Create an account
             </Link>

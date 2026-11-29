@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-[380px]">{children}</div>
         </div>
-        <p className="text-muted-foreground text-xs">© {new Date().getFullYear()} Reconly</p>
+        <p className="text-muted-foreground text-xs">© {new Date().getFullYear()} PostPilot</p>
       </main>
       <AuthShowcase />
     </div>

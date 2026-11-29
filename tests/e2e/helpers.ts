@@ -1,9 +1,9 @@
 import { expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
-export const DEMO = { email: 'demo@reconly.test', password: 'demo-password-123' }
-export const MEMBER = { email: 'priya@reconly.test', password: 'demo-password-123' }
-const MAILPIT = 'http://127.0.0.1:56324'
+export const DEMO = { email: 'demo@postpilot.test', password: 'demo-password-123' }
+export const MEMBER = { email: 'priya@postpilot.test', password: 'demo-password-123' }
+const MAILPIT = 'http://127.0.0.1:57324'
 
 export function uniqueEmail(prefix = 'e2e'): string {
   return `${prefix}-${randomUUID().slice(0, 8)}@example.com`

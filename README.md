@@ -1,17 +1,18 @@
-# Reconly
+# PostPilot
 
-**Invoice and bank reconciliation for bookkeepers. Reconcile in minutes, review only the exceptions.**
+**Social content planning with client approvals. Plan content with clients, not around them.**
 
-Reconly matches supplier invoices (and sales invoices) to bank-statement lines across many
-clients. A deterministic matching engine proposes matches with human-readable evidence, finds
-split and partial payments, catches duplicate bills and double-imported bank lines, and queues
-everything that needs judgement. Nothing is reconciled without a person confirming it.
+PostPilot gives agencies and freelance social managers a content calendar per client, network-style
+post previews, and a no-login approval portal. Clients open a review link, see each post as it
+will look, and approve or request changes. Every decision records who made it and which version
+they saw. Approved posts can be delivered automatically to a signed webhook (Zapier, Make, n8n
+or your own API) at their scheduled time.
 
-|        |                                                                                                                                                                                                                                      |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Stack  | Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · Radix UI · Motion · Recharts · TanStack Table · Supabase (Postgres, Auth, Storage, RLS) · Anthropic API · pdf-lib · PapaParse · read-excel-file · Stripe |
-| Tests  | 101 unit tests (matching engine, import parsing, uploads, reports…) + 12 database-level integrity tests + 8 end-to-end tests (Playwright, desktop + mobile)                                                                          |
-| Status | Feature-complete v1, pre-launch. No users or revenue yet.                                                                                                                                                                            |
+|        |                                                                                                                                                                                              |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack  | Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · Radix UI · Motion · Recharts · TanStack Table · Supabase (Postgres, Auth, Storage, RLS) · Anthropic API · Stripe |
+| Tests  | 82 unit tests + 21 database-level tests (RLS, approval workflow, client portal, publishing queue against a live HTTP receiver) + 9 end-to-end tests (Playwright, desktop + mobile)           |
+| Status | Feature-complete v1, pre-launch. No users or revenue yet.                                                                                                                                    |
 
 ## Quick start (local)
 
@@ -19,14 +20,19 @@ Requirements: Node 20.11+, pnpm 9, Docker Desktop.
 
 ```bash
 pnpm install
-pnpm db:start                      # local Supabase (ports 563xx)
-pnpm db:reset                      # migrations + demo firm with three clients
+pnpm db:start                      # local Supabase (ports 573xx)
+pnpm db:reset                      # migrations + demo agency with three client brands
 cp .env.example .env.local         # then paste values from `npx supabase status`
 pnpm dev                           # http://localhost:3000
 ```
 
-Sign in with `demo@reconly.test` / `demo-password-123` (or **Explore the live demo**), open a client
-and press **Run reconciliation**. Sample files for trying uploads live in `tests/fixtures/`.
+Sign in with `demo@postpilot.test` / `demo-password-123` (or **Explore the live demo**). To see the
+client side, open `/review/demo-client-review-blue-fern-cafe`. Password-reset mail appears in
+Mailpit at http://127.0.0.1:57324.
+
+To try webhook publishing locally, set `CONNECTIONS_ENCRYPTION_KEY` (`openssl rand -hex 32`) and
+`ALLOW_PRIVATE_WEBHOOKS=true`, connect a brand to any request bin, and press **Publish now** on an
+approved post.
 
 ## Scripts
 
@@ -37,21 +43,25 @@ and press **Run reconciliation**. Sample files for trying uploads live in `tests
 | `pnpm test`                              | Unit + database integration tests (integration skips if Supabase isn't running) |
 | `pnpm test:e2e`                          | Playwright suite (needs `db:start` + `db:reset`)                                |
 | `pnpm db:reset` · `pnpm db:types`        | Rebuild local DB · regenerate typed schema                                      |
+| `pnpm format` · `pnpm format:check`      | Prettier                                                                        |
 
 ## What works without third-party accounts
 
-| Capability                                                                                  | Without keys                                                 | With keys                                       |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------- |
-| Clients, invoices, bank import, matching engine, exceptions, reports (CSV/PDF), team, admin | ✅ Full                                                      | ✅ Full                                         |
-| Invoice document upload & preview                                                           | ✅ Full (Supabase Storage)                                   | ✅ Full                                         |
-| AI invoice extraction                                                                       | Unavailable. Clearly stated; manual entry beside the preview | Claude reads PDFs/images into a form you review |
-| Exception explanations                                                                      | Deterministic guided explanations                            | Claude explanations                             |
-| Paid plans                                                                                  | Disabled with explanation; admin can set plans               | Stripe Checkout + Portal + webhook              |
+| Capability                                                               | Without keys                                             | With keys                                          |
+| ------------------------------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------- |
+| Brands, calendar, posts, previews, approvals, client portal, team, admin | ✅ Full                                                  | ✅ Full                                            |
+| Image uploads                                                            | ✅ Full (Supabase Storage)                               | ✅ Full                                            |
+| Analytics                                                                | ✅ CSV import from each network’s export                 | Same (no network API pulls)                        |
+| Webhook publishing                                                       | Needs `CONNECTIONS_ENCRYPTION_KEY` (no external account) | Deliver to Zapier / Make / n8n / your API          |
+| Direct posting to Instagram, Facebook, LinkedIn, TikTok, X               | Not available: “Requires platform approval”              | Not implemented (needs each platform’s app review) |
+| AI brief → drafts, caption rewrites                                      | Demo AI (deterministic, labelled)                        | Claude                                             |
+| Paid plans                                                               | Disabled with explanation; admin can set plans           | Stripe Checkout + Portal + webhook                 |
 
 ## Documentation
 
 - [Product, audience & business model](docs/product.md)
-- [Architecture, schema, matching engine & API](docs/architecture.md)
+- [Architecture, schema, workflow & API](docs/architecture.md)
+- [Integrations: webhook publishing, AI, social platforms](docs/integrations.md)
 - [Setup, configuration & deployment](docs/deployment.md)
 - [Operating costs, limitations & roadmap](docs/operations.md)
 - [SideProjectors sales listing](docs/listing.md)

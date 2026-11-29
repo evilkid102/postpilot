@@ -25,7 +25,8 @@ export const PROVIDERS: ProviderInfo[] = [
     id: 'instagram',
     name: 'Instagram',
     status: 'requires_platform_approval',
-    description: 'Meta Graph API content publishing. Requires Meta app review and a business account.',
+    description:
+      'Meta Graph API content publishing. Requires Meta app review and a business account.',
     docsUrl: 'https://developers.facebook.com/docs/instagram-platform/content-publishing',
   },
   {

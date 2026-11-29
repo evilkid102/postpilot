@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 
 // ─── Avatar ─────────────────────────────────────────────────────────────────
 const AVATAR_TONES = [
-  'bg-ledger-100 text-ledger-800',
+  'bg-signal-100 text-signal-800',
   'bg-sky-100 text-sky-800',
   'bg-emerald-100 text-emerald-800',
   'bg-violet-100 text-violet-800',
@@ -57,7 +57,7 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
   return (
     <SwitchPrimitive.Root
       className={cn(
-        'data-[state=checked]:bg-accent peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-slate-300 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-700',
+        'data-[state=checked]:bg-accent peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-zinc-300 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-700',
         className,
       )}
       {...props}

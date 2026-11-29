@@ -1,163 +1,179 @@
 'use client'
 
-import { AlertTriangle, Check, RotateCcw } from 'lucide-react'
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react'
+import { Check, RotateCcw } from 'lucide-react'
+import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
-const PAIRS = [
-  {
-    invoice: 'Coastline Produce · INV-1042',
-    amount: 'A$482.00',
-    bank: 'BPAY COASTLINE INV1042',
-    kind: 'match',
-  },
-  {
-    invoice: 'Bean Brothers · INV-1043',
-    amount: 'A$1,265.00',
-    bank: '2 × PART PAYMENT BEAN BROS',
-    kind: 'match',
-  },
-  {
-    invoice: 'Spotless Linen · INV-1044',
-    amount: 'A$218.90',
-    bank: 'TRANSFER SPOTLESS −A$168.90',
-    kind: 'exception',
-  },
-  { invoice: 'Kitchen Pro · INV-1045', amount: 'A$899.00', bank: 'DD KITCHEN PRO', kind: 'match' },
-] as const
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 
-/** Plays once in view: each invoice slides toward its bank line, then locks (✓) or is flagged (!). */
+interface DemoPost {
+  id: string
+  title: string
+  brand: string
+  color: string
+  time: string
+}
+
+const POSTS: DemoPost[] = [
+  { id: 'a', title: 'Autumn menu launch', brand: 'Blue Fern Café', color: '#1F8A5B', time: '9:00' },
+  {
+    id: 'b',
+    title: '6-week challenge',
+    brand: 'Northgate Fitness',
+    color: '#E2532D',
+    time: '12:00',
+  },
+  {
+    id: 'c',
+    title: 'Niacinamide explained',
+    brand: 'Lumen Skincare',
+    color: '#8B5CF6',
+    time: '17:00',
+  },
+]
+
+/** Steps: 0 initial → 1 lift → 2 settle on Thursday → 3 client approves. */
+const FINAL_STEP = 3
+const STEP_MS = [1100, 900, 1300]
+
 export function HeroDemo() {
   const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
-  const shouldReduce = useReducedMotion()
+  const isInView = useInView(ref, { once: true, margin: '-80px' })
+  const reduceMotion = useReducedMotion()
   const [animatedStep, setStep] = useState(0)
   const [run, setRun] = useState(0)
-  const step = shouldReduce ? PAIRS.length : animatedStep
+  const step = reduceMotion ? FINAL_STEP : animatedStep
 
   useEffect(() => {
-    if (!isInView || shouldReduce) return
-    const timers = PAIRS.map((_, i) => setTimeout(() => setStep(i + 1), 700 + i * 650))
+    if (!isInView || reduceMotion) return
+    const timers: ReturnType<typeof setTimeout>[] = []
+    let elapsed = 0
+    STEP_MS.forEach((ms, i) => {
+      elapsed += ms
+      timers.push(setTimeout(() => setStep(i + 1), elapsed))
+    })
     return () => timers.forEach(clearTimeout)
-  }, [isInView, shouldReduce, run])
+  }, [isInView, reduceMotion, run])
 
-  const matched = PAIRS.slice(0, step).filter((p) => p.kind === 'match').length
-  const flagged = PAIRS.slice(0, step).filter((p) => p.kind === 'exception').length
+  const dayOf = (id: string) => (id === 'a' ? (step >= 2 ? 3 : 1) : id === 'b' ? 0 : 2)
+  const isApproved = step >= FINAL_STEP
 
   return (
-    <div ref={ref} aria-hidden className="relative">
-      <div className="from-ledger-200/40 dark:from-ledger-500/15 absolute -inset-6 -z-10 rounded-[28px] bg-gradient-to-b to-transparent blur-2xl" />
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="border-border bg-surface overflow-hidden rounded-2xl border shadow-[0_40px_100px_-40px_rgb(15_23_42/0.45)]"
-      >
-        <div className="border-border flex items-center gap-3 border-b px-5 py-3">
-          <span className="text-[13px] font-semibold">Blue Fern Café · November</span>
-          <span className="ml-auto flex items-center gap-3 text-[12px]">
-            <span className="tabular text-ledger-700 dark:text-ledger-300 flex items-center gap-1">
-              <Check className="size-3.5" /> {matched} reconciled
-            </span>
-            <span className="tabular flex items-center gap-1 text-amber-700 dark:text-amber-400">
-              <AlertTriangle className="size-3.5" /> {flagged} to review
-            </span>
-          </span>
+    <div
+      ref={ref}
+      className="relative"
+      aria-label="Animated example: a post is moved to Thursday on the calendar and the client approves it"
+    >
+      <div className="border-border bg-surface shadow-pop rounded-2xl border p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <p className="font-display text-[15px] font-semibold">This week</p>
+          <button
+            type="button"
+            onClick={() => {
+              setStep(0)
+              setRun((r) => r + 1)
+            }}
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-[12px]"
+            aria-label="Replay animation"
+          >
+            <RotateCcw className="size-3.5" /> Replay
+          </button>
         </div>
-        <div className="grid grid-cols-[1fr_56px_1fr] gap-y-2 p-5 text-[13px]">
-          <p className="text-muted-foreground pb-1 text-[11px] font-medium tracking-wide uppercase">
-            Invoices
-          </p>
-          <span />
-          <p className="text-muted-foreground pb-1 text-right text-[11px] font-medium tracking-wide uppercase">
-            Bank lines
-          </p>
-          {PAIRS.map((p, i) => {
-            const isDone = i < step
-            const isException = p.kind === 'exception'
-            return (
-              <div key={p.invoice} className="contents">
-                <motion.div
-                  animate={isDone && !isException ? { x: 10 } : { x: 0 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className={cn(
-                    'flex items-center justify-between rounded-lg border px-3 py-2.5 transition-colors',
-                    isDone
-                      ? isException
-                        ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-500/10'
-                        : 'border-ledger-200 bg-ledger-50 dark:border-ledger-800 dark:bg-ledger-500/10'
-                      : 'border-border',
-                  )}
-                >
-                  <span className="truncate">{p.invoice}</span>
-                  <span className="money ml-3 shrink-0">{p.amount}</span>
-                </motion.div>
-                <div className="flex items-center justify-center">
-                  <AnimatePresence>
-                    {isDone && (
-                      <motion.span
-                        initial={{ scale: 0, rotate: -30 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: 'spring', bounce: 0.35, duration: 0.45 }}
-                        className={cn(
-                          'flex size-7 items-center justify-center rounded-full text-white',
-                          isException ? 'bg-amber-500' : 'bg-ledger-600',
+        <LayoutGroup>
+          <div className="grid grid-cols-5 gap-2">
+            {DAYS.map((d, dayIndex) => (
+              <div
+                key={d}
+                className={cn(
+                  'border-border min-h-44 rounded-lg border p-1.5 transition-colors',
+                  step === 1 &&
+                    dayIndex === 3 &&
+                    'border-signal-300 bg-signal-50 dark:bg-signal-500/10',
+                )}
+              >
+                <p className="text-muted-foreground mb-1.5 px-1 text-[11px] font-medium">{d}</p>
+                {POSTS.filter((p) => dayOf(p.id) === dayIndex).map((p) => {
+                  const isLifted = p.id === 'a' && step === 1
+                  const approved = p.id === 'a' && isApproved
+                  return (
+                    <motion.div
+                      key={p.id}
+                      layoutId={`hero-${p.id}`}
+                      animate={
+                        isLifted
+                          ? {
+                              scale: 1.06,
+                              rotate: -2,
+                              y: -6,
+                              boxShadow: '0 14px 30px -8px rgb(24 24 27 / 0.35)',
+                            }
+                          : {
+                              scale: 1,
+                              rotate: 0,
+                              y: 0,
+                              boxShadow: '0 1px 2px rgb(24 24 27 / 0.06)',
+                            }
+                      }
+                      transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+                      className={cn(
+                        'bg-surface border-border rounded-md border border-l-[3px] p-1.5 text-[11px]',
+                        approved
+                          ? 'border-l-emerald-500'
+                          : p.id === 'a'
+                            ? 'border-l-sky-500'
+                            : 'border-l-zinc-300',
+                      )}
+                    >
+                      <span className="flex items-center gap-1">
+                        <span
+                          className="size-1.5 rounded-full"
+                          style={{ backgroundColor: p.color }}
+                          aria-hidden
+                        />
+                        <span className="text-muted-foreground tabular">{p.time}</span>
+                      </span>
+                      <span className="mt-0.5 block leading-tight font-medium">{p.title}</span>
+                      <AnimatePresence>
+                        {approved && (
+                          <motion.span
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="mt-1 flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-300"
+                          >
+                            <Check className="size-3" /> Approved
+                          </motion.span>
                         )}
-                      >
-                        {isException ? (
-                          <AlertTriangle className="size-3.5" />
-                        ) : (
-                          <Check className="size-4" />
-                        )}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </div>
-                <motion.div
-                  animate={isDone && !isException ? { x: -10 } : { x: 0 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className={cn(
-                    'truncate rounded-lg border px-3 py-2.5 text-right transition-colors',
-                    isDone
-                      ? isException
-                        ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-500/10'
-                        : 'border-ledger-200 bg-ledger-50 dark:border-ledger-800 dark:bg-ledger-500/10'
-                      : 'border-border',
-                  )}
-                >
-                  <span className="money">{p.bank}</span>
-                </motion.div>
+                      </AnimatePresence>
+                    </motion.div>
+                  )
+                })}
               </div>
-            )
-          })}
-        </div>
-        <AnimatePresence>
-          {step >= 3 && (
-            <motion.p
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              className="border-t border-amber-200 bg-amber-50 px-5 py-2.5 text-[12.5px] text-amber-800 dark:border-amber-900 dark:bg-amber-500/10 dark:text-amber-300"
-            >
-              Spotless Linen INV-1044 is <span className="money">A$50.00</span> short-paid. Added to
-              the exception queue with suggested next steps.
-            </motion.p>
-          )}
-        </AnimatePresence>
-      </motion.div>
-      {step === PAIRS.length && !shouldReduce && (
-        <button
-          type="button"
-          tabIndex={-1}
-          onClick={() => {
-            setStep(0)
-            setRun((r) => r + 1)
-          }}
-          className="text-muted-foreground hover:text-foreground absolute right-4 -bottom-9 inline-flex items-center gap-1 text-[12.5px]"
-        >
-          <RotateCcw className="size-3.5" /> Replay
-        </button>
-      )}
+            ))}
+          </div>
+        </LayoutGroup>
+      </div>
+      <AnimatePresence>
+        {isApproved && (
+          <motion.div
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+            className="border-border bg-surface shadow-pop absolute -bottom-6 left-6 flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-[13px]"
+          >
+            <span className="flex size-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+              <Check className="size-4" />
+            </span>
+            <span>
+              <span className="font-medium">Maya approved</span> “Autumn menu launch”
+              <span className="text-muted-foreground block text-[11.5px]">
+                via review link · just now
+              </span>
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

@@ -40,9 +40,7 @@ const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' })
 
 /** Counts characters the way people see them (an emoji is 1), not UTF-16 code units. */
 export function visibleLength(text: string): number {
-  let n = 0
-  for (const _ of segmenter.segment(text)) n++
-  return n
+  return Array.from(segmenter.segment(text)).length
 }
 
 export function countHashtags(text: string): number {

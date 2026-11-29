@@ -1,53 +1,50 @@
 import {
-  AlertTriangle,
-  ArrowLeftRight,
   BarChart3,
-  Building2,
-  FileText,
-  Landmark,
+  CalendarDays,
+  CheckCheck,
   LayoutDashboard,
+  ListTodo,
+  Palette,
+  Send,
   Settings,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 
+export type NavCountKey = 'approvals' | 'publishFailures'
+
 export interface NavItem {
   label: string
   path: string
   icon: LucideIcon
-  countKey?: 'suggestions' | 'exceptions'
+  countKey?: NavCountKey
 }
 
-/** Firm-wide pages, relative to /w/[slug]. */
-export const FIRM_NAV: NavItem[] = [
+/** Workspace pages, relative to /w/[slug]. */
+export const MAIN_NAV: NavItem[] = [
   { label: 'Overview', path: '', icon: LayoutDashboard },
-  { label: 'Clients', path: '/clients', icon: Building2 },
+  { label: 'Calendar', path: '/calendar', icon: CalendarDays },
+  { label: 'Posts', path: '/posts', icon: ListTodo },
+  { label: 'Approvals', path: '/approvals', icon: CheckCheck, countKey: 'approvals' },
+  { label: 'Analytics', path: '/analytics', icon: BarChart3 },
+  { label: 'Publishing', path: '/publishing', icon: Send, countKey: 'publishFailures' },
 ]
 
-/** Per-client pages, relative to /w/[slug]/c/[entityId]. */
-export const CLIENT_NAV: NavItem[] = [
-  { label: 'Reconcile', path: '/reconcile', icon: ArrowLeftRight, countKey: 'suggestions' },
-  { label: 'Invoices', path: '/invoices', icon: FileText },
-  { label: 'Bank transactions', path: '/transactions', icon: Landmark },
-  { label: 'Exceptions', path: '/exceptions', icon: AlertTriangle, countKey: 'exceptions' },
-  { label: 'Reports', path: '/reports', icon: BarChart3 },
-]
-
-export const SETTINGS_NAV: NavItem[] = [
+export const AGENCY_NAV: NavItem[] = [
+  { label: 'Brands', path: '/brands', icon: Palette },
   { label: 'Team', path: '/team', icon: Users },
   { label: 'Settings', path: '/settings', icon: Settings },
 ]
 
 export const SEGMENT_LABELS: Record<string, string> = {
-  clients: 'Clients',
-  reconcile: 'Reconcile',
-  invoices: 'Invoices',
-  transactions: 'Bank transactions',
-  exceptions: 'Exceptions',
-  reports: 'Reports',
+  calendar: 'Calendar',
+  posts: 'Posts',
+  approvals: 'Approvals',
+  analytics: 'Analytics',
+  publishing: 'Publishing',
+  brands: 'Brands',
   team: 'Team',
   settings: 'Settings',
   billing: 'Billing',
-  new: 'New',
-  import: 'Import',
+  new: 'New post',
 }

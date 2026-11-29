@@ -15,8 +15,8 @@ export const metadata: Metadata = { title: 'Team' }
 
 const ROLE_COPY = {
   owner: 'Full control, including billing and deleting the workspace.',
-  admin: 'Manages team, clients and firm settings.',
-  member: 'Reconciles invoices and bank lines, resolves exceptions.',
+  admin: 'Manages the team, client brands, publishing and settings. Signs off internal reviews.',
+  member: 'Drafts, schedules and submits posts; comments; shares review links.',
 } as const
 
 export default async function TeamPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -40,11 +40,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
       <PageHeader
         title="Team"
         description={`${members.length + pending.length} of ${formatLimit(ctx.limits.seats)} seats used on the ${ctx.workspace.plan} plan.`}
-        actions={
-          canManage ? (
-            <InviteDialog slug={slug} canInviteAdmin={ctx.limits.has_admin_role} />
-          ) : undefined
-        }
+        actions={canManage ? <InviteDialog slug={slug} canInviteAdmin /> : undefined}
       />
       {ctx.workspace.is_demo && (
         <p className="border-border bg-surface-muted text-muted-foreground mb-4 rounded-md border px-3 py-2 text-[13px]">
@@ -77,7 +73,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
                 <MemberActions
                   slug={slug}
                   member={{ id: m.id, name: m.name, role: m.role }}
-                  canPromote={ctx.limits.has_admin_role}
+                  canPromote
                 />
               )}
             </li>

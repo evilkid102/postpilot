@@ -191,7 +191,7 @@ export function Tooltip({
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
-          className="bg-ink-900 shadow-pop data-[state=delayed-open]:animate-pop-in data-[state=closed]:animate-pop-out z-50 rounded-md px-2 py-1 text-[12px] font-medium text-slate-100 dark:bg-slate-100 dark:text-slate-900"
+          className="bg-ink-900 shadow-pop data-[state=delayed-open]:animate-pop-in data-[state=closed]:animate-pop-out z-50 rounded-md px-2 py-1 text-[12px] font-medium text-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
         >
           {content}
         </TooltipPrimitive.Content>

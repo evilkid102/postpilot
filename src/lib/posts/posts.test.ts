@@ -1,12 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import {
-  addMonths,
-  dayKey,
-  defaultTimeOn,
-  monthGrid,
-  moveToDay,
-  parseMonthParam,
-} from './calendar'
+import { addMonths, dayKey, defaultTimeOn, monthGrid, moveToDay, parseMonthParam } from './calendar'
 import { checkCaption, countHashtags, visibleLength } from './channels'
 import { availableActions } from './status'
 

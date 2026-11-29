@@ -67,7 +67,9 @@ export async function assertSafeWebhookUrl(raw: string, opts: UrlGuardOptions): 
   const host = url.hostname.replace(/^\[|\]$/g, '')
   if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal'))
     throw new UnsafeUrlError('Webhook URLs must point to a public address.')
-  const addresses = isIP(host) ? [host] : await (opts.resolve ?? defaultResolve)(host).catch(() => [])
+  const addresses = isIP(host)
+    ? [host]
+    : await (opts.resolve ?? defaultResolve)(host).catch(() => [])
   if (addresses.length === 0) throw new UnsafeUrlError('That hostname could not be resolved.')
   if (addresses.some(isPrivateAddress))
     throw new UnsafeUrlError('Webhook URLs must point to a public address.')

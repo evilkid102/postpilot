@@ -10,24 +10,27 @@ import { TooltipProvider } from '@/components/ui/menu'
 import { useStoredValue } from '@/lib/hooks/use-stored-value'
 import { Breadcrumbs } from './breadcrumbs'
 import { NotificationCenter, type NotificationItem } from './notification-center'
-import { Sidebar, type ShellEntity } from './sidebar'
+import type { NavCountKey } from './nav-items'
+import { Sidebar, type ShellBrand } from './sidebar'
 import { UserMenu } from './user-menu'
 
 interface AppShellProps {
   workspace: { name: string; slug: string; plan: string; isDemo: boolean }
   user: { id: string; name: string; email: string }
-  entities: ShellEntity[]
+  brands: ShellBrand[]
+  counts: Record<NavCountKey, number>
   aiMode: 'live' | 'demo'
   notifications: NotificationItem[]
   children: ReactNode
 }
 
-const COLLAPSE_KEY = 'rc-sidebar-collapsed'
+const COLLAPSE_KEY = 'pp-sidebar-collapsed'
 
 export function AppShell({
   workspace,
   user,
-  entities,
+  brands,
+  counts,
   aiMode,
   notifications,
   children,
@@ -53,7 +56,8 @@ export function AppShell({
         >
           <Sidebar
             workspace={workspace}
-            entities={entities}
+            brands={brands}
+            counts={counts}
             isCollapsed={isCollapsed}
             onToggleCollapsed={() => setCollapsed(isCollapsed ? '0' : '1')}
           />
@@ -63,7 +67,7 @@ export function AppShell({
           {isMobileOpen && (
             <>
               <motion.div
-                className="fixed inset-0 z-40 bg-slate-950/50 md:hidden"
+                className="fixed inset-0 z-40 bg-zinc-950/50 md:hidden"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -76,7 +80,12 @@ export function AppShell({
                 exit={{ x: -290 }}
                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               >
-                <Sidebar workspace={workspace} entities={entities} isCollapsed={false} />
+                <Sidebar
+                  workspace={workspace}
+                  brands={brands}
+                  counts={counts}
+                  isCollapsed={false}
+                />
               </motion.aside>
             </>
           )}
@@ -84,15 +93,15 @@ export function AppShell({
 
         <div className="flex min-w-0 flex-1 flex-col">
           {workspace.isDemo && (
-            <div className="bg-ink-900 flex items-center justify-center gap-2 px-4 py-1.5 text-center text-[12.5px] text-slate-300">
-              <Sparkles className="text-ledger-300 size-3.5 shrink-0" />
-              <span className="sm:hidden">Demo firm · fictional data</span>
+            <div className="bg-ink-900 flex items-center justify-center gap-2 px-4 py-1.5 text-center text-[12.5px] text-zinc-300">
+              <Sparkles className="text-signal-300 size-3.5 shrink-0" />
+              <span className="sm:hidden">Demo agency · fictional data</span>
               <span className="hidden sm:inline">
-                You’re exploring a shared demo firm with fictional clients. It resets nightly.
+                You’re exploring a shared demo agency with fictional clients. It resets nightly.
               </span>
               <Link
                 href="/signup"
-                className="text-ledger-300 shrink-0 font-medium underline-offset-2 hover:underline"
+                className="text-signal-300 shrink-0 font-medium underline-offset-2 hover:underline"
               >
                 Create your own →
               </Link>
@@ -108,14 +117,14 @@ export function AppShell({
             >
               <MenuIcon />
             </Button>
-            <Breadcrumbs slug={workspace.slug} workspaceName={workspace.name} entities={entities} />
+            <Breadcrumbs slug={workspace.slug} workspaceName={workspace.name} />
             <div className="ml-auto flex items-center gap-1.5">
               {aiMode === 'demo' && (
                 <span
                   className="hidden rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 lg:inline dark:border-amber-900 dark:bg-amber-500/10 dark:text-amber-300"
-                  title="Set ANTHROPIC_API_KEY to enable AI extraction"
+                  title="Set ANTHROPIC_API_KEY to use Claude for drafting. Until then, a labelled demo generator is used."
                 >
-                  AI not configured
+                  Demo AI
                 </span>
               )}
               <NotificationCenter items={notifications} slug={workspace.slug} />

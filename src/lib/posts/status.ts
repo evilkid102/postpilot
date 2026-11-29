@@ -2,27 +2,26 @@ import type { MemberRole, PostStatus } from '@/lib/supabase/types'
 
 export type Tone = 'neutral' | 'info' | 'warning' | 'success' | 'danger' | 'accent'
 
-export const STATUS_META: Record<PostStatus, { label: string; tone: Tone; description: string }> =
-  {
-    draft: { label: 'Draft', tone: 'neutral', description: 'Being written by the team.' },
-    internal_review: {
-      label: 'Internal review',
-      tone: 'accent',
-      description: 'Waiting for an owner or admin to sign off before the client sees it.',
-    },
-    client_review: {
-      label: 'With client',
-      tone: 'info',
-      description: 'Waiting for the client to approve or request changes.',
-    },
-    changes_requested: {
-      label: 'Changes requested',
-      tone: 'warning',
-      description: 'Someone asked for edits. Update the post and resubmit.',
-    },
-    approved: { label: 'Approved', tone: 'success', description: 'Ready to publish.' },
-    published: { label: 'Published', tone: 'neutral', description: 'Live on the network.' },
-  }
+export const STATUS_META: Record<PostStatus, { label: string; tone: Tone; description: string }> = {
+  draft: { label: 'Draft', tone: 'neutral', description: 'Being written by the team.' },
+  internal_review: {
+    label: 'Internal review',
+    tone: 'accent',
+    description: 'Waiting for an owner or admin to sign off before the client sees it.',
+  },
+  client_review: {
+    label: 'With client',
+    tone: 'info',
+    description: 'Waiting for the client to approve or request changes.',
+  },
+  changes_requested: {
+    label: 'Changes requested',
+    tone: 'warning',
+    description: 'Someone asked for edits. Update the post and resubmit.',
+  },
+  approved: { label: 'Approved', tone: 'success', description: 'Ready to publish.' },
+  published: { label: 'Published', tone: 'neutral', description: 'Live on the network.' },
+}
 
 export const STATUS_ORDER: readonly PostStatus[] = [
   'draft',

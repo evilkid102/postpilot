@@ -14,13 +14,31 @@ describe('metrics CSV import', () => {
     // Assert
     expect(result.errors).toEqual([])
     expect(result.rows).toEqual([
-      { date: '2026-11-02', channel: 'instagram', url: 'https://example.com/p/1', impressions: 1240, engagements: 88, clicks: 12 },
-      { date: '2026-11-03', channel: 'linkedin', url: null, impressions: 640, engagements: 21, clicks: 0 },
+      {
+        date: '2026-11-02',
+        channel: 'instagram',
+        url: 'https://example.com/p/1',
+        impressions: 1240,
+        engagements: 88,
+        clicks: 12,
+      },
+      {
+        date: '2026-11-03',
+        channel: 'linkedin',
+        url: null,
+        impressions: 640,
+        engagements: 21,
+        clicks: 0,
+      },
     ])
   })
 
   test('reports missing required columns instead of guessing', () => {
-    expect(parseMetricsCsv('foo,bar\n1,2').missingColumns).toEqual(['date', 'impressions', 'channel'])
+    expect(parseMetricsCsv('foo,bar\n1,2').missingColumns).toEqual([
+      'date',
+      'impressions',
+      'channel',
+    ])
   })
 
   test('uses the chosen channel when the file has no channel column', () => {
@@ -29,7 +47,13 @@ describe('metrics CSV import', () => {
   })
 
   test('collects row errors with their line numbers and keeps the good rows', () => {
-    const csv = ['date,channel,impressions', '2026-02-30,instagram,5', '2026-11-02,myspace,5', '2026-11-02,x,-3', '2026-11-02,twitter,7'].join('\n')
+    const csv = [
+      'date,channel,impressions',
+      '2026-02-30,instagram,5',
+      '2026-11-02,myspace,5',
+      '2026-11-02,x,-3',
+      '2026-11-02,twitter,7',
+    ].join('\n')
     const result = parseMetricsCsv(csv)
     expect(result.errors.map((e) => e.line)).toEqual([2, 3, 4])
     expect(result.rows).toHaveLength(1)

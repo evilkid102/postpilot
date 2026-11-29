@@ -37,7 +37,10 @@ export function decryptSecret(payload: string, key: Buffer): string {
     throw new Error('Unrecognised secret format.')
   const decipher = createDecipheriv(ALGORITHM, key, Buffer.from(iv, 'base64url'))
   decipher.setAuthTag(Buffer.from(tag, 'base64url'))
-  const plain = Buffer.concat([decipher.update(Buffer.from(ciphertext, 'base64url')), decipher.final()])
+  const plain = Buffer.concat([
+    decipher.update(Buffer.from(ciphertext, 'base64url')),
+    decipher.final(),
+  ])
   return plain.toString('utf8')
 }
 

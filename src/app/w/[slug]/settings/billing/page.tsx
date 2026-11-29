@@ -27,10 +27,12 @@ export default async function BillingPage({
     .slice(0, 10)
 
   const monthStartIso = `${monthStart}T00:00:00Z`
+  const [yy, mm] = monthStart.split('-').map(Number) as [number, number]
+  const nextMonthStartIso = new Date(Date.UTC(yy, mm, 1)).toISOString()
   const [
     { data: plans },
     { data: subscription },
-    { count: invoicesThisMonth },
+    { count: postsThisMonth },
     { data: usage },
     { count: seats },
     { count: clients },
@@ -42,13 +44,14 @@ export default async function BillingPage({
       .eq('workspace_id', ctx.workspace.id)
       .maybeSingle(),
     supabase
-      .from('invoices')
+      .from('posts')
       .select('id', { count: 'exact', head: true })
       .eq('workspace_id', ctx.workspace.id)
-      .gte('created_at', monthStartIso),
+      .gte('scheduled_at', monthStartIso)
+      .lt('scheduled_at', nextMonthStartIso),
     supabase
       .from('usage_counters')
-      .select('ai_extractions')
+      .select('ai_generations')
       .eq('workspace_id', ctx.workspace.id)
       .eq('period', monthStart)
       .maybeSingle(),
@@ -57,7 +60,7 @@ export default async function BillingPage({
       .select('user_id', { count: 'exact', head: true })
       .eq('workspace_id', ctx.workspace.id),
     supabase
-      .from('entities')
+      .from('brands')
       .select('id', { count: 'exact', head: true })
       .eq('workspace_id', ctx.workspace.id)
       .eq('is_archived', false),
@@ -66,16 +69,16 @@ export default async function BillingPage({
   const canManage = can(ctx.role, 'billing.manage') && !ctx.workspace.is_demo
   const meters = [
     { label: 'Seats', used: seats ?? 0, limit: ctx.limits.seats },
-    { label: 'Active clients', used: clients ?? 0, limit: ctx.limits.entities },
+    { label: 'Active client brands', used: clients ?? 0, limit: ctx.limits.brands },
     {
-      label: 'Invoices this month',
-      used: invoicesThisMonth ?? 0,
-      limit: ctx.limits.invoices_per_month,
+      label: 'Posts scheduled this month',
+      used: postsThisMonth ?? 0,
+      limit: ctx.limits.scheduled_posts_per_month,
     },
     {
-      label: 'AI extractions this month',
-      used: usage?.ai_extractions ?? 0,
-      limit: ctx.limits.ai_extractions_per_month,
+      label: 'AI generations this month',
+      used: usage?.ai_generations ?? 0,
+      limit: ctx.limits.ai_generations_per_month,
     },
   ]
 

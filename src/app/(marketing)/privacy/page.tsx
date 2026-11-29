@@ -10,8 +10,12 @@ export default function PrivacyPage() {
       <ul>
         <li>Account data: name, email, hashed password.</li>
         <li>
-          Workspace content: invoices and their documents, bank transaction lines, client details
-          and notes you submit.
+          Workspace content: client brands, posts, captions, images, comments, review history and
+          imported analytics.
+        </li>
+        <li>
+          Client reviewers using a review link: the name they type and their comments and decisions.
+          No account is created for them.
         </li>
         <li>Usage data: feature usage counts used for plan limits.</li>
       </ul>
@@ -27,11 +31,12 @@ export default function PrivacyPage() {
         <li>Anthropic (AI features, only when used)</li>
         <li>Stripe (payments)</li>
         <li>Resend (invitation emails, if enabled)</li>
+        <li>Webhook destinations you configure (e.g. Zapier, Make): approved post content</li>
       </ul>
       <h2>Retention and deletion</h2>
       <p>
-        Deleting a workspace permanently deletes its clients, invoices, documents and bank lines.
-        Account deletion requests: [privacy@yourdomain.com].
+        Deleting a workspace permanently deletes its brands, posts, images and analytics. Account
+        deletion requests: [privacy@yourdomain.com].
       </p>
       <h2>Security</h2>
       <p>

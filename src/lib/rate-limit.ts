@@ -14,8 +14,9 @@ export const limiters = {
   auth: createRateLimiter({ limit: authLimit, windowMs: 10 * MINUTE }),
   passwordReset: createRateLimiter({ limit: 5, windowMs: 60 * MINUTE }),
   ai: createRateLimiter({ limit: 30, windowMs: MINUTE }),
-  widget: createRateLimiter({ limit: 20, windowMs: MINUTE }),
-  inbound: createRateLimiter({ limit: 120, windowMs: MINUTE }),
+  /** Client portal decisions and comments, per IP. */
+  portal: createRateLimiter({ limit: 30, windowMs: MINUTE }),
+  upload: createRateLimiter({ limit: 60, windowMs: MINUTE }),
   write: createRateLimiter({ limit: 120, windowMs: MINUTE }),
 }
 

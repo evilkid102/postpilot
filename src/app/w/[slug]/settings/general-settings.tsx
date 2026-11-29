@@ -73,8 +73,8 @@ export function DangerZone({ slug }: { slug: string }) {
         <div>
           <CardTitle className="text-red-700 dark:text-red-400">Danger zone</CardTitle>
           <CardDescription>
-            Permanently delete this workspace, including all clients, invoices, documents and bank
-            lines.
+            Permanently delete this workspace, including all client brands, posts, images, review
+            links and analytics.
           </CardDescription>
         </div>
       </CardHeader>

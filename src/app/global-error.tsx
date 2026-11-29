@@ -19,7 +19,7 @@ export default function GlobalError({
         }}
       >
         <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 18 }}>Reconly is having trouble loading</h1>
+          <h1 style={{ fontSize: 18 }}>PostPilot is having trouble loading</h1>
           <p style={{ color: '#78716c', fontSize: 14 }}>Please try again in a moment.</p>
           <button
             type="button"

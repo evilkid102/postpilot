@@ -11,17 +11,17 @@ const MAX_WORKSPACES = 200
 export async function loadAdminOverview() {
   const db = createAdminClient()
   const started = Date.now()
-  const [workspaces, users, invoices, activity, subs] = await Promise.all([
+  const [workspaces, users, posts, activity, subs] = await Promise.all([
     db
       .from('workspaces')
       .select(
-        'id, name, slug, plan, status, is_demo, created_at, memberships(count), entities(count)',
+        'id, name, slug, plan, status, is_demo, created_at, memberships(count), brands(count)',
       )
       .order('created_at', { ascending: false })
       .limit(MAX_WORKSPACES),
     db.from('profiles').select('id', { count: 'exact', head: true }),
     db
-      .from('invoices')
+      .from('posts')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', new Date(started - 30 * DAY_MS).toISOString()),
     db
@@ -36,7 +36,7 @@ export async function loadAdminOverview() {
     isDbHealthy: !workspaces.error && !users.error,
     workspaces: workspaces.data ?? [],
     userCount: users.count ?? 0,
-    invoices30d: invoices.count ?? 0,
+    posts30d: posts.count ?? 0,
     activity: activity.data ?? [],
     payingCount: (subs.data ?? []).filter((s) => s.status === 'active' || s.status === 'trialing')
       .length,

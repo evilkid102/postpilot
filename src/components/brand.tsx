@@ -1,21 +1,23 @@
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
-/** Reconly mark: two ledger columns joined by a tick, i.e. "matched". */
+/** PostPilot mark: a paper plane leaving a rounded square, with a Sunbeam spark. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={cn('size-7', className)}>
-      <rect width="32" height="32" rx="8" className="fill-ledger-600" />
-      <rect x="8" y="8" width="5" height="16" rx="1.5" className="fill-white/35" />
-      <rect x="19" y="8" width="5" height="16" rx="1.5" className="fill-white/35" />
+      <rect width="32" height="32" rx="9" className="fill-signal-600" />
       <path
-        d="M9.5 16.5 14 21l8.5-10"
-        fill="none"
-        className="stroke-white"
-        strokeWidth="2.6"
-        strokeLinecap="round"
+        d="M8 16.2 23.5 9.2l-4.6 14.4-3.9-5.2-7-2.2Z"
+        className="fill-white"
         strokeLinejoin="round"
       />
+      <path
+        d="m15 18.4 8.5-9.2"
+        className="stroke-signal-600"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <circle cx="24.5" cy="23.5" r="2.6" className="fill-sunbeam-400" />
     </svg>
   )
 }
@@ -33,16 +35,16 @@ export function Logo({
     <Link
       href={href}
       className={cn('inline-flex items-center gap-2', className)}
-      aria-label="Reconly home"
+      aria-label="PostPilot home"
     >
       <LogoMark />
       <span
         className={cn(
-          'text-[17px] font-semibold tracking-tight',
+          'font-display text-[18px] font-bold tracking-tight',
           inverted ? 'text-white' : 'text-foreground',
         )}
       >
-        Reconly
+        PostPilot
       </span>
     </Link>
   )

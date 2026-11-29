@@ -27,7 +27,7 @@ export function PlanGrid({ plans, currentPlan, highlight = 'pro', renderAction }
             className={cn(
               'bg-surface shadow-card hover:shadow-pop relative flex flex-col rounded-xl border p-6 transition-shadow',
               isHighlighted
-                ? 'border-ledger-300 ring-ledger-300 dark:border-ledger-700 dark:ring-ledger-700 ring-1'
+                ? 'border-signal-300 ring-signal-300 dark:border-signal-700 dark:ring-signal-700 ring-1'
                 : 'border-border',
             )}
           >

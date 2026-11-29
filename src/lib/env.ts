@@ -35,6 +35,10 @@ export const features = {
       optionalEnv('STRIPE_PRICE_BUSINESS'),
     )
   },
+  /** Webhook publishing needs a key to encrypt destination signing secrets. */
+  get publishing() {
+    return Boolean(optionalEnv('CONNECTIONS_ENCRYPTION_KEY'))
+  },
   get demo() {
     return Boolean(optionalEnv('DEMO_USER_EMAIL') && optionalEnv('DEMO_USER_PASSWORD'))
   },

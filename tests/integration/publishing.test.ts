@@ -5,7 +5,16 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { encryptSecret, parseEncryptionKey } from '@/lib/crypto'
 import { runPublishWorker } from '@/lib/publishing/worker'
 import { verifySignature } from '@/lib/publishing/webhook'
-import { admin, anon, createUser, createWorkspace, deleteUsers, hasDatabase, setPlan, type TestUser } from './helpers'
+import {
+  admin,
+  anon,
+  createUser,
+  createWorkspace,
+  deleteUsers,
+  hasDatabase,
+  setPlan,
+  type TestUser,
+} from './helpers'
 
 const KEY_HEX = 'b'.repeat(64)
 const SECRET = 'whsec_integration'
@@ -45,7 +54,11 @@ describe.skipIf(!hasDatabase)('webhook publishing queue', () => {
     user = await createUser('publisher')
     ws = await createWorkspace(user, 'Publish Co')
     await setPlan(ws.id, 'pro')
-    const { data: b } = await user.client.from('brands').insert({ workspace_id: ws.id, name: 'Hooked' }).select('id').single()
+    const { data: b } = await user.client
+      .from('brands')
+      .insert({ workspace_id: ws.id, name: 'Hooked' })
+      .select('id')
+      .single()
     brandId = b!.id
     const { error } = await user.client.from('publish_connections').insert({
       workspace_id: ws.id,
@@ -70,12 +83,29 @@ describe.skipIf(!hasDatabase)('webhook publishing queue', () => {
   async function approvedPost(scheduledAt: string | null) {
     const { data: p } = await user.client
       .from('posts')
-      .insert({ workspace_id: ws.id, brand_id: brandId, title: 'Ship it', caption: 'Hello world', channels: ['linkedin'], created_by: user.id, scheduled_at: scheduledAt })
+      .insert({
+        workspace_id: ws.id,
+        brand_id: brandId,
+        title: 'Ship it',
+        caption: 'Hello world',
+        channels: ['linkedin'],
+        created_by: user.id,
+        scheduled_at: scheduledAt,
+      })
       .select('id, revision')
       .single()
     await user.client.rpc('submit_post', { p_post: p!.id })
-    const { data: token } = await user.client.rpc('create_review_link', { p_brand: brandId, p_label: 'c' })
-    const { error } = await anon().rpc('portal_decide', { p_token: token!, p_post: p!.id, p_revision: p!.revision, p_approve: true, p_name: 'Client' })
+    const { data: token } = await user.client.rpc('create_review_link', {
+      p_brand: brandId,
+      p_label: 'c',
+    })
+    const { error } = await anon().rpc('portal_decide', {
+      p_token: token!,
+      p_post: p!.id,
+      p_revision: p!.revision,
+      p_approve: true,
+      p_name: 'Client',
+    })
     if (error) throw error
     return p!.id
   }
@@ -99,11 +129,22 @@ describe.skipIf(!hasDatabase)('webhook publishing queue', () => {
     expect(again.processed).toBe(0)
     expect(received).toHaveLength(1)
     const [delivery] = received
-    expect(verifySignature(SECRET, delivery!.body, String(delivery!.headers['x-postpilot-signature']))).toBe(true)
+    expect(
+      verifySignature(SECRET, delivery!.body, String(delivery!.headers['x-postpilot-signature'])),
+    ).toBe(true)
     const payload = JSON.parse(delivery!.body)
-    expect(payload.post).toMatchObject({ id: postId, caption: 'Hello world', channels: ['linkedin'], approved_by: 'Client' })
+    expect(payload.post).toMatchObject({
+      id: postId,
+      caption: 'Hello world',
+      channels: ['linkedin'],
+      approved_by: 'Client',
+    })
     expect(delivery!.headers['idempotency-key']).toBe(payload.delivery_id)
-    const { data: post } = await admin().from('posts').select('status, published_at').eq('id', postId).single()
+    const { data: post } = await admin()
+      .from('posts')
+      .select('status, published_at')
+      .eq('id', postId)
+      .single()
     expect(post?.status).toBe('published')
   })
 
@@ -124,12 +165,19 @@ describe.skipIf(!hasDatabase)('webhook publishing queue', () => {
 
     // Fast-forward through the remaining attempts.
     for (let i = 0; i < 2; i++) {
-      await admin().from('publish_jobs').update({ next_attempt_at: new Date(Date.now() - 1000).toISOString() }).eq('id', job.id)
+      await admin()
+        .from('publish_jobs')
+        .update({ next_attempt_at: new Date(Date.now() - 1000).toISOString() })
+        .eq('id', job.id)
       await runPublishWorker(admin())
     }
     job = await jobFor(postId)
     expect(job).toMatchObject({ status: 'dead', attempts: 3 })
-    const { data: post } = await admin().from('posts').select('status, publish_error').eq('id', postId).single()
+    const { data: post } = await admin()
+      .from('posts')
+      .select('status, publish_error')
+      .eq('id', postId)
+      .single()
     expect(post).toEqual({ status: 'approved', publish_error: 'Receiver responded with HTTP 503.' })
 
     // A person retries once the receiver is fixed; the same delivery id is reused (idempotent).
@@ -146,7 +194,11 @@ describe.skipIf(!hasDatabase)('webhook publishing queue', () => {
     respondWith = 422
     const postId = await approvedPost(new Date(Date.now() - 60_000).toISOString())
     await runPublishWorker(admin())
-    expect(await jobFor(postId)).toMatchObject({ status: 'dead', attempts: 1, response_status: 422 })
+    expect(await jobFor(postId)).toMatchObject({
+      status: 'dead',
+      attempts: 1,
+      response_status: 422,
+    })
   })
 
   test('a post edited after it was queued is not sent', async () => {

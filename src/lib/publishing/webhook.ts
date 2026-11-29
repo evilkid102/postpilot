@@ -87,7 +87,9 @@ export async function deliverWebhook(
       ok: false,
       status: null,
       retryable: true,
-      error: timedOut ? 'The receiver did not respond within 10 seconds.' : 'Could not reach the receiver.',
+      error: timedOut
+        ? 'The receiver did not respond within 10 seconds.'
+        : 'Could not reach the receiver.',
     }
   }
 }

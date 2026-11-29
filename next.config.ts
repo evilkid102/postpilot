@@ -1,8 +1,8 @@
 import type { NextConfig } from 'next'
 
 /**
- * Cache Components is intentionally OFF: almost every page is per-user financial data behind auth,
- * so the classic dynamic rendering model is simpler and safer to maintain.
+ * Cache Components is intentionally OFF: almost every page is per-tenant data behind auth (or a
+ * token-scoped review link), so the classic dynamic rendering model is simpler and safer to maintain.
  */
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -14,15 +14,25 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Invoice uploads (PDF/images up to 10 MB) are sent to a Server Action.
-  experimental: { serverActions: { bodySizeLimit: '11mb' } },
+  // Post images (up to 8 MB) are uploaded through a Server Action.
+  experimental: { serverActions: { bodySizeLimit: '9mb' } },
   turbopack: {
     rules: {
       '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' },
     },
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Review links carry a bearer token in the path: never leak it via Referer, never index it.
+      {
+        source: '/review/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+    ]
   },
 }
 

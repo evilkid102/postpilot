@@ -60,7 +60,7 @@ export default async function AdminPage() {
           {[
             ['Workspaces', rows.length],
             ['Users', data.userCount],
-            ['Invoices added (30d)', data.invoices30d],
+            ['Posts created (30d)', data.posts30d],
             ['Paying subscriptions', data.payingCount],
           ].map(([label, value]) => (
             <Card key={label} className="p-4">
@@ -79,7 +79,7 @@ export default async function AdminPage() {
               <table className="w-full text-[13px]">
                 <thead className="bg-surface-muted/50 text-muted-foreground text-[12px]">
                   <tr>
-                    {['Workspace', 'Members', 'Clients', 'Created', 'Plan / status'].map((h) => (
+                    {['Workspace', 'Members', 'Brands', 'Created', 'Plan / status'].map((h) => (
                       <th key={h} scope="col" className="px-4 py-2 text-left font-medium">
                         {h}
                       </th>
@@ -96,7 +96,7 @@ export default async function AdminPage() {
                         <p className="text-muted-foreground text-[12px]">/{w.slug}</p>
                       </td>
                       <td className="tabular px-4 py-2.5">{w.memberships[0]?.count ?? 0}</td>
-                      <td className="tabular px-4 py-2.5">{w.entities[0]?.count ?? 0}</td>
+                      <td className="tabular px-4 py-2.5">{w.brands[0]?.count ?? 0}</td>
                       <td className="text-muted-foreground px-4 py-2.5">
                         {formatRelativeTime(w.created_at)}
                       </td>

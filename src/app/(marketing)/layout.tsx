@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 const NAV = [
   { label: 'Features', href: '/#features' },
   { label: 'How it works', href: '/#how' },
+  { label: 'Integrations', href: '/#integrations' },
   { label: 'Pricing', href: '/pricing' },
 ]
 
@@ -49,7 +50,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           <div>
             <Logo />
             <p className="text-muted-foreground mt-3 max-w-xs text-[13.5px]">
-              Invoice and bank reconciliation for bookkeepers and finance teams.
+              Social content planning with client approvals, for agencies and freelancers.
             </p>
           </div>
           <div className="text-[13.5px]">
@@ -89,7 +90,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
         <p className="border-border text-muted-foreground border-t py-5 text-center text-[12.5px]">
-          © {new Date().getFullYear()} Reconly. All rights reserved.
+          © {new Date().getFullYear()} PostPilot. All rights reserved.
         </p>
       </footer>
     </div>

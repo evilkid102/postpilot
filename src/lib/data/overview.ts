@@ -3,56 +3,71 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
 const overviewSchema = z.object({
-  invoices_total: z.number(),
-  invoices_paid: z.number(),
-  invoices_partial: z.number(),
-  invoices_unpaid: z.number(),
-  outstanding_minor: z.number(),
-  transactions_total: z.number(),
-  transactions_matched: z.number(),
-  transactions_unmatched: z.number(),
-  transactions_ignored: z.number(),
-  pending_suggestions: z.number(),
-  open_exceptions: z.number(),
-  open_high: z.number(),
-  discrepancies: z.number(),
-  duplicates: z.number(),
-  missing_invoices: z.number(),
+  drafts: z.number(),
+  internal_review: z.number(),
+  client_review: z.number(),
+  changes_requested: z.number(),
+  approved_upcoming: z.number(),
+  scheduled_next_7d: z.number(),
+  published_30d: z.number(),
+  at_risk: z.number(),
+  publish_failures: z.number(),
+  avg_approval_hours: z.number().nullable(),
+  first_pass_approval_pct: z.number().nullable(),
 })
-export type ReconOverview = z.infer<typeof overviewSchema>
+export type Overview = z.infer<typeof overviewSchema>
 
-export async function getOverview(
-  workspaceId: string,
-  entityId: string | null = null,
-): Promise<ReconOverview> {
+export async function getOverview(workspaceId: string, brandId: string | null = null) {
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('recon_overview', {
+  const { data, error } = await supabase.rpc('pp_overview', {
     ws: workspaceId,
-    p_entity: entityId ?? undefined,
+    p_brand: brandId ?? undefined,
   })
   if (error) throw error
   return overviewSchema.parse(data)
 }
 
-export async function getTrend(workspaceId: string, entityId: string | null = null, months = 6) {
+export async function getWeekly(workspaceId: string, weeks = 8) {
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('recon_monthly_trend', {
-    ws: workspaceId,
-    p_entity: entityId ?? undefined,
-    p_months: months,
-  })
+  const { data, error } = await supabase.rpc('pp_weekly', { ws: workspaceId, p_weeks: weeks })
   if (error) throw error
   return data.map((d) => ({
-    month: d.month,
-    invoices: Number(d.invoices),
-    matched: Number(d.matched_transactions),
-    unmatched: Number(d.unmatched_transactions),
+    week: d.week,
+    scheduled: Number(d.scheduled),
+    approved: Number(d.approved),
+    published: Number(d.published),
   }))
 }
 
-export function completionPercent(
-  o: Pick<ReconOverview, 'transactions_total' | 'transactions_matched' | 'transactions_ignored'>,
-): number {
-  const relevant = o.transactions_total - o.transactions_ignored
-  return relevant > 0 ? Math.round((o.transactions_matched / relevant) * 100) : 0
+export async function getMetrics(workspaceId: string, brandId: string | null, days: number) {
+  const supabase = await createClient()
+  const brand = brandId ?? undefined
+  const [daily, byChannel, top] = await Promise.all([
+    supabase.rpc('metrics_daily', { ws: workspaceId, p_brand: brand, p_days: days }),
+    supabase.rpc('metrics_by_channel', { ws: workspaceId, p_brand: brand, p_days: days }),
+    supabase.rpc('top_posts', { ws: workspaceId, p_brand: brand, p_days: days, p_limit: 8 }),
+  ])
+  for (const r of [daily, byChannel, top]) if (r.error) throw r.error
+  return {
+    daily: (daily.data ?? []).map((d) => ({
+      date: d.date,
+      impressions: Number(d.impressions),
+      engagements: Number(d.engagements),
+      clicks: Number(d.clicks),
+    })),
+    byChannel: (byChannel.data ?? []).map((d) => ({
+      channel: d.channel,
+      impressions: Number(d.impressions),
+      engagements: Number(d.engagements),
+      clicks: Number(d.clicks),
+    })),
+    top: (top.data ?? []).map((d) => ({
+      postId: d.post_id,
+      title: d.title,
+      brandId: d.brand_id,
+      impressions: Number(d.impressions),
+      engagements: Number(d.engagements),
+      clicks: Number(d.clicks),
+    })),
+  }
 }

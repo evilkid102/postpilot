@@ -35,11 +35,11 @@ export default async function OnboardingPage({
         <p className="text-accent text-[13px] font-medium">Step 1 of 1</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">
           {user.fullName ? `Welcome, ${user.fullName.split(' ')[0]}.` : 'Welcome.'} Let’s set up
-          your inbox.
+          your agency.
         </h1>
         <p className="text-muted-foreground mt-2 text-sm">
-          A workspace holds your firm’s clients, invoices and bank lines. You can invite teammates
-          next.
+          A workspace holds your client brands, their content calendars and review links. You can
+          invite teammates next.
         </p>
         <div className="mt-8">
           <CreateWorkspaceForm />

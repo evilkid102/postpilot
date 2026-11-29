@@ -1,26 +1,29 @@
 'use client'
 
-import { Check } from 'lucide-react'
+import { Check, MessageSquare } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 
 const ROWS = [
   {
-    left: 'Coastline Produce · INV-1042',
-    right: 'BPAY COASTLINE · INV1042',
-    amount: '$482.00',
-    status: 'matched',
+    title: 'Autumn menu launch',
+    brand: 'Blue Fern Café',
+    color: '#1F8A5B',
+    state: 'approved',
+    note: 'Approved by Maya',
   },
   {
-    left: 'Bean Brothers · INV-1043',
-    right: '2 payments · part 1/2, 2/2',
-    amount: '$1,265.00',
-    status: 'split',
+    title: '6-week strength challenge',
+    brand: 'Northgate Fitness',
+    color: '#E2532D',
+    state: 'changes',
+    note: '“Mention the start date”',
   },
   {
-    left: 'Spotless Linen · INV-1044',
-    right: 'TRANSFER SPOTLESS',
-    amount: '−$50.00',
-    status: 'short',
+    title: 'Behind the formula',
+    brand: 'Lumen Skincare',
+    color: '#8B5CF6',
+    state: 'review',
+    note: 'With client',
   },
 ] as const
 
@@ -29,45 +32,47 @@ export function AuthShowcase() {
   const shouldReduce = useReducedMotion()
   return (
     <aside aria-hidden className="bg-ink-950 relative hidden overflow-hidden lg:block">
-      <div className="absolute inset-0 bg-[radial-gradient(55%_50%_at_75%_15%,rgb(24_152_122/0.3),transparent_70%)]" />
-      <div className="absolute inset-0 [background-image:linear-gradient(rgb(255_255_255)_1px,transparent_1px)] [background-size:100%_36px] opacity-[0.06]" />
+      <div className="absolute inset-0 bg-[radial-gradient(55%_50%_at_75%_15%,rgb(49_86_245/0.35),transparent_70%)]" />
+      <div className="absolute -bottom-24 -left-24 size-80 rounded-full bg-[radial-gradient(closest-side,rgb(255_176_32/0.18),transparent)]" />
       <div className="relative flex h-full flex-col justify-center px-14 xl:px-20">
-        <p className="text-[42px] leading-[1.08] font-semibold tracking-tight text-white xl:text-[50px]">
-          Reconcile in minutes.
+        <p className="font-display text-[42px] leading-[1.06] font-bold tracking-tight text-white xl:text-[50px]">
+          Plan with clients,
           <br />
-          <span className="text-ledger-300">Review only exceptions.</span>
+          <span className="text-signal-300">not around them.</span>
         </p>
-        <p className="mt-4 max-w-md text-[15px] text-slate-400">
-          Reconly matches invoices to bank lines across every client and flags duplicates, partial
-          payments and discrepancies, with reasons you can check.
+        <p className="mt-4 max-w-md text-[15px] text-zinc-400">
+          A calendar per client, realistic previews and a review link they can approve from in
+          seconds, with no login.
         </p>
         <div className="mt-12 max-w-lg space-y-2.5">
           {ROWS.map((r, i) => (
             <motion.div
-              key={r.left}
-              initial={{ opacity: 0, x: shouldReduce ? 0 : -12 }}
-              animate={{ opacity: 1, x: 0 }}
+              key={r.title}
+              initial={{ opacity: 0, y: shouldReduce ? 0 : 10 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25 + i * 0.3, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-[13px]"
+              className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-[13px]"
             >
-              <span className="truncate text-slate-200">{r.left}</span>
+              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: r.color }} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-zinc-100">{r.title}</span>
+                <span className="block truncate text-[12px] text-zinc-500">{r.brand}</span>
+              </span>
               <span
                 className={
-                  r.status === 'matched'
-                    ? 'bg-ledger-500 flex size-6 items-center justify-center rounded-full text-white'
-                    : 'rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300'
+                  r.state === 'approved'
+                    ? 'flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300'
+                    : r.state === 'changes'
+                      ? 'flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300'
+                      : 'rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300'
                 }
               >
-                {r.status === 'matched' ? (
-                  <Check className="size-3.5" />
-                ) : r.status === 'split' ? (
-                  'Split'
-                ) : (
-                  'Short'
-                )}
-              </span>
-              <span className="truncate text-right text-slate-400">
-                {r.right} <span className="money text-slate-200">{r.amount}</span>
+                {r.state === 'approved' ? (
+                  <Check className="size-3" />
+                ) : r.state === 'changes' ? (
+                  <MessageSquare className="size-3" />
+                ) : null}
+                {r.note}
               </span>
             </motion.div>
           ))}

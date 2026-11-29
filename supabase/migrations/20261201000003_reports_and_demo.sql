@@ -159,16 +159,16 @@ begin
 
       if v_status <> 'draft' then
         insert into public.post_events (workspace_id, post_id, from_status, to_status, actor_id, actor_name, created_at)
-        values (ws, post, 'draft', case when (b.value ->> 'internal')::boolean then 'internal_review' else 'client_review' end::public.post_status, p_owner, owner_name, v_at - interval '5 days');
+        values (ws, post, 'draft', case when (b.value ->> 'internal')::boolean then 'internal_review' else 'client_review' end::public.post_status, p_owner, owner_name, least(v_at - interval '5 days', now() - make_interval(hours => 40 + i * 5)));
       end if;
       if (b.value ->> 'internal')::boolean and v_status not in ('draft', 'internal_review') then
         insert into public.post_events (workspace_id, post_id, from_status, to_status, actor_id, actor_name, created_at)
-        values (ws, post, 'internal_review', 'client_review', p_owner, owner_name, v_at - interval '4 days 20 hours');
+        values (ws, post, 'internal_review', 'client_review', p_owner, owner_name, least(v_at - interval '4 days 20 hours', now() - make_interval(hours => 30 + i * 5)));
       end if;
       if v_status in ('approved', 'published') then
         insert into public.post_events (workspace_id, post_id, from_status, to_status, actor_name, created_at)
-        values (ws, post, 'client_review', 'approved', (b.value ->> 'client') || ' (client)', v_at - make_interval(days => 3, hours => 2 + i));
-        update public.posts set approved_at = v_at - interval '3 days', approved_by = b.value ->> 'client' where id = post;
+        values (ws, post, 'client_review', 'approved', (b.value ->> 'client') || ' (client)', least(v_at - make_interval(days => 3, hours => 2 + i), now() - make_interval(hours => 3 + i * 5)));
+        update public.posts set approved_at = least(v_at - interval '3 days', now() - make_interval(hours => 3 + i * 5)), approved_by = b.value ->> 'client' where id = post;
       end if;
       if v_status = 'changes_requested' then
         insert into public.post_events (workspace_id, post_id, from_status, to_status, actor_name, note, created_at)
