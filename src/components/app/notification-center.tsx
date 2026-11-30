@@ -38,10 +38,8 @@ function describe(item: NotificationItem): string {
   return ACTION_LABELS[item.action]?.(item.metadata) ?? item.action.replace('.', ' ')
 }
 
-/** Recent teammate activity from the audit log, with unread state stored per browser. */
 export function NotificationCenter({ items, slug }: { items: NotificationItem[]; slug: string }) {
   const [stored, setStored] = useStoredValue(`${SEEN_KEY}:${slug}`)
-  // While the panel is open, keep showing the pre-open unread markers so they don't vanish instantly.
   const [shownSince, setShownSince] = useState<number | null>(null)
   const lastSeen = shownSince ?? Number(stored ?? 0)
 

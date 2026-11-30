@@ -42,7 +42,6 @@ export async function signUp(
       },
     })
     if (error) {
-      // Supabase returns specific codes for weak passwords; other errors stay generic.
       if (error.code === 'weak_password')
         return fail('validation', error.message, { password: error.message })
       if (error.code === 'user_already_exists')
@@ -78,7 +77,6 @@ export async function signIn(
   }
 }
 
-/** One-click entry into the shared demo workspace (only when demo credentials are configured). */
 export async function signInToDemo(): Promise<ActionResult<never>> {
   const email = optionalEnv('DEMO_USER_EMAIL')
   const password = optionalEnv('DEMO_USER_PASSWORD')
@@ -106,7 +104,6 @@ export async function requestPasswordReset(input: unknown): Promise<ActionResult
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${publicEnv.appUrl}/auth/callback?next=/reset-password`,
     })
-    // Always report success so the form can't be used to discover which emails have accounts.
     if (error) console.error('[auth.reset]', error.code)
     return ok()
   } catch (err) {

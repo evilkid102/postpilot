@@ -1,7 +1,6 @@
 export interface RateLimitResult {
   allowed: boolean
   remaining: number
-  /** Epoch ms when the current window resets. */
   resetAt: number
 }
 
@@ -16,13 +15,6 @@ interface Window {
 
 const MAX_TRACKED_KEYS = 10_000
 
-/**
- * Fixed-window in-memory rate limiter.
- *
- * Limits are per server instance. That is adequate for a single Node server and
- * for local/demo use; on multi-instance serverless deployments swap this for a
- * shared store (e.g. Upstash Redis) behind the same `RateLimiter` interface.
- */
 export function createRateLimiter(options: {
   limit: number
   windowMs: number

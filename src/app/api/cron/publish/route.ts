@@ -5,11 +5,6 @@ import { runPublishWorker } from '@/lib/publishing/worker'
 import { optionalEnv } from '@/lib/shared'
 import { createAdminClient } from '@/lib/supabase/admin'
 
-/**
- * One pass of the publishing queue. Call every few minutes with `Authorization: Bearer $CRON_SECRET`
- * (Vercel Cron on Pro, the included GitHub Actions schedule, or any external scheduler).
- * Safe to call concurrently: jobs are claimed with row locks.
- */
 export async function GET(request: NextRequest) {
   const secret = optionalEnv('CRON_SECRET')
   if (!secret || !features.publishing)

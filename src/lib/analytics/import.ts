@@ -19,7 +19,6 @@ export interface ParsedMetrics {
   missingColumns: string[]
 }
 
-/** Header aliases seen in network exports and spreadsheets (matched case-insensitively). */
 const ALIASES = {
   date: ['date', 'day', 'published', 'publish date', 'post date', 'posted'],
   channel: ['channel', 'network', 'platform', 'source'],
@@ -63,7 +62,6 @@ export function parseChannel(value: string): PostChannel | null {
   return CHANNEL_ALIASES[v] ?? null
 }
 
-/** Accepts YYYY-MM-DD, ISO timestamps, and D/M/YYYY or M/D/YYYY (dayFirst decides). */
 export function parseDate(value: string, dayFirst = true): string | null {
   const v = value.trim()
   const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(v)
@@ -111,7 +109,7 @@ export function parseMetricsCsv(
   const rows: MetricRow[] = []
   const errors: ParsedMetrics['errors'] = []
   parsed.data.slice(0, MAX_METRIC_ROWS).forEach((record, index) => {
-    const line = index + 2 // header is line 1
+    const line = index + 2
     const date = parseDate(record[map.date!] ?? '', opts.dayFirst ?? true)
     const channel = map.channel
       ? parseChannel(record[map.channel] ?? '')

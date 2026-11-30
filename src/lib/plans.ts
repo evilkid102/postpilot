@@ -1,6 +1,5 @@
 import type { PlanTier } from '@/lib/supabase/types'
 
-/** Marketing copy per plan. Numeric limits live in the `plan_limits` table. */
 export const PLAN_DETAILS: Record<
   PlanTier,
   { name: string; tagline: string; highlights: string[]; cta: string }

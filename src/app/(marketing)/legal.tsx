@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 
-/** Layout for legal pages. Content is a starting template that the business owner must review. */
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <article className="text-foreground/90 [&_h2]:text-foreground mx-auto max-w-2xl px-6 py-20 text-[15px] leading-relaxed [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-[18px] [&_h2]:font-semibold [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">

@@ -2,10 +2,6 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { safeRedirectPath } from '@/lib/safe-redirect'
 import { createClient } from '@/lib/supabase/server'
 
-/**
- * Handles links from Supabase auth emails (signup confirmation, password recovery). Exchanges the
- * one-time code for a session cookie, then redirects to a validated same-origin path.
- */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
   const code = searchParams.get('code')

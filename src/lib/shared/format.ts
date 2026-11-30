@@ -7,7 +7,6 @@ export function formatCurrency(amountMinor: number, currency = 'USD', locale = '
   return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amountMinor / 100)
 }
 
-/** Human-friendly compact duration, e.g. 0 → "0s", 95 → "1m 35s", 7_300 → "2h 1m". */
 export function formatDuration(totalSeconds: number): string {
   if (!Number.isFinite(totalSeconds) || totalSeconds < 0) return '—'
   const seconds = Math.round(totalSeconds)
@@ -36,7 +35,6 @@ const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
   ['minute', SECONDS_PER_MINUTE],
 ]
 
-/** "3 minutes ago", "in 2 days", "just now". */
 export function formatRelativeTime(
   date: Date | string,
   now: Date = new Date(),
@@ -52,7 +50,6 @@ export function formatRelativeTime(
   return rtf.format(Math.round(diffSeconds / SECONDS_PER_MINUTE), 'minute')
 }
 
-/** Initials for avatars: "Ada Lovelace" → "AL", "ada@x.io" → "A". */
 export function initials(nameOrEmail: string): string {
   const base = nameOrEmail.split('@')[0] ?? ''
   const parts = base.split(/[\s._-]+/).filter(Boolean)

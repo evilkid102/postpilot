@@ -10,7 +10,6 @@ interface AnimatedNumberProps {
   className?: string
 }
 
-/** Counts up to `value` once visible. Renders the final value immediately under reduced motion. */
 export function AnimatedNumber({ value, format = defaultFormat, className }: AnimatedNumberProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const isInView = useInView(ref, { once: true })

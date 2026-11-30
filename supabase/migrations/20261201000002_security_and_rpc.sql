@@ -1,6 +1,3 @@
--- RLS, column grants, storage policies and the RPCs that own every status change.
-
--- ─── Helpers ────────────────────────────────────────────────────────────────
 create or replace function public.is_workspace_member(ws uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
@@ -32,7 +29,6 @@ returns text language sql stable security definer set search_path = '' as $$
   select coalesce((select coalesce(nullif(full_name, ''), email) from public.profiles where id = auth.uid()), 'PostPilot');
 $$;
 
--- ─── RLS ────────────────────────────────────────────────────────────────────
 do $$
 declare t text;
 begin
@@ -71,7 +67,6 @@ create policy invitations_manage on public.invitations for all
   using (public.has_workspace_role(workspace_id, array['owner','admin']::public.member_role[]))
   with check (public.has_workspace_role(workspace_id, array['owner','admin']::public.member_role[]));
 
--- Brands: everyone reads; owners/admins manage.
 create policy brands_select on public.brands for select using (public.is_workspace_member(workspace_id));
 create policy brands_insert on public.brands for insert with check (public.has_workspace_role(workspace_id, array['owner','admin']::public.member_role[]));
 create policy brands_update on public.brands for update
@@ -81,7 +76,6 @@ create policy brands_delete on public.brands for delete using (public.has_worksp
 revoke update on public.brands from authenticated, anon;
 grant update (name, color, voice, default_channels, require_internal_approval, is_archived) on public.brands to authenticated;
 
--- Posts: members create and edit content; status only moves through the RPCs below.
 create policy posts_select on public.posts for select using (public.is_workspace_member(workspace_id));
 create policy posts_insert on public.posts for insert with check (
   public.is_workspace_member(workspace_id) and created_by = auth.uid() and status = 'draft'
@@ -131,7 +125,6 @@ create policy subscriptions_select on public.subscriptions for select using (pub
 create policy activity_select on public.activity_log for select using (public.is_workspace_member(workspace_id) or public.is_platform_admin());
 create policy activity_insert on public.activity_log for insert with check (public.is_workspace_member(workspace_id) and actor_id = auth.uid());
 
--- ─── Storage: private post media under {workspace_id}/{brand_id}/… ─────────
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('post-media', 'post-media', false, 8388608, array['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 on conflict (id) do nothing;
@@ -143,7 +136,6 @@ create policy media_insert on storage.objects for insert to authenticated
 create policy media_delete on storage.objects for delete to authenticated
   using (bucket_id = 'post-media' and public.is_workspace_member(((storage.foldername(name))[1])::uuid));
 
--- ─── Workspace & invitations ────────────────────────────────────────────────
 create or replace function public.create_workspace(p_name text, p_slug text)
 returns public.workspaces language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); ws public.workspaces;
@@ -179,8 +171,6 @@ language sql stable security definer set search_path = '' as $$
     from public.invitations i join public.workspaces w on w.id = i.workspace_id where i.token = p_token;
 $$;
 
--- ─── Approval workflow (team side) ──────────────────────────────────────────
--- Internal helper: lock a post the caller can access.
 create or replace function public.lock_member_post(p_post uuid)
 returns public.posts language plpgsql security definer set search_path = '' as $$
 declare p public.posts;
@@ -275,8 +265,6 @@ begin
 end;
 $$;
 
--- ─── Review links ───────────────────────────────────────────────────────────
--- Returns the raw token once; only its SHA-256 hash is stored.
 create or replace function public.create_review_link(p_brand uuid, p_label text, p_days integer default 30)
 returns text language plpgsql security definer set search_path = '' as $$
 declare b public.brands; v_token text := encode(extensions.gen_random_bytes(24), 'hex');
@@ -292,7 +280,6 @@ begin
 end;
 $$;
 
--- ─── Client portal (anonymous, token-scoped) ────────────────────────────────
 create or replace function public.resolve_review_link(p_token text)
 returns public.review_links language plpgsql security definer set search_path = '' as $$
 declare l public.review_links;
@@ -405,7 +392,6 @@ begin
 end;
 $$;
 
--- ─── Publishing queue ───────────────────────────────────────────────────────
 create or replace function public.enqueue_publish_now(p_post uuid)
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare p public.posts; c public.publish_connections; j public.publish_jobs;
@@ -441,7 +427,6 @@ begin
   if p.status <> 'approved' or p.revision <> j.revision then
     raise exception 'the post changed since this delivery; publish the current version instead' using errcode = 'P0001';
   end if;
-  -- One more attempt, recorded in the job's attempt count and the audit log.
   update public.publish_jobs set status = 'queued', next_attempt_at = now(), max_attempts = attempts + 1, finished_at = null where id = j.id;
   insert into public.activity_log (workspace_id, brand_id, actor_id, action, metadata)
   values (j.workspace_id, p.brand_id, auth.uid(), 'publish.retried', jsonb_build_object('title', p.title, 'attempts', j.attempts));
@@ -468,7 +453,6 @@ $$;
 create or replace function public.claim_publish_jobs(p_limit integer default 10)
 returns setof public.publish_jobs language plpgsql security definer set search_path = '' as $$
 begin
-  -- Jobs stuck in "running" (worker crashed / timed out) past their attempt budget are dead.
   update public.publish_jobs set status = 'dead', finished_at = now(), last_error = coalesce(last_error, 'Worker timed out')
    where status = 'running' and locked_at < now() - interval '5 minutes' and attempts >= max_attempts;
   return query
@@ -513,7 +497,6 @@ begin
     values (j.workspace_id, p.brand_id, 'publish.failed', jsonb_build_object('title', p.title, 'error', v_error, 'attempts', j.attempts));
   else
     outcome := 'failed';
-    -- Exponential backoff: 1, 5, 25 … minutes.
     update public.publish_jobs
        set status = outcome, response_status = p_status, last_error = v_error,
            next_attempt_at = now() + make_interval(mins => power(5, j.attempts - 1)::integer)
@@ -523,7 +506,6 @@ begin
 end;
 $$;
 
--- ─── Analytics import (atomic replace per brand/channel/date/url) ──────────
 create or replace function public.import_metrics(p_brand uuid, p_file_name text, p_rows jsonb)
 returns integer language plpgsql security definer set search_path = '' as $$
 declare b public.brands; v_import uuid; n integer;
@@ -576,7 +558,6 @@ begin
 end;
 $$;
 
--- ─── Grants ─────────────────────────────────────────────────────────────────
 do $$
 declare f text;
 begin

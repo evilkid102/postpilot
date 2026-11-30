@@ -1,10 +1,5 @@
 import type { PostChannel } from '@/lib/supabase/types'
 
-/**
- * Publishing destinations. Only the webhook adapter works out of the box. Native network
- * publishing needs each platform's developer app review, so those are listed honestly as
- * unavailable until a buyer completes review and implements the adapter (see docs/integrations.md).
- */
 export interface ProviderInfo {
   id: 'webhook' | PostChannel
   name: string

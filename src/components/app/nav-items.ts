@@ -20,7 +20,6 @@ export interface NavItem {
   countKey?: NavCountKey
 }
 
-/** Workspace pages, relative to /w/[slug]. */
 export const MAIN_NAV: NavItem[] = [
   { label: 'Overview', path: '', icon: LayoutDashboard },
   { label: 'Calendar', path: '/calendar', icon: CalendarDays },

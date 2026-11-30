@@ -104,7 +104,6 @@ export function ManageBillingButton({ slug }: { slug: string }) {
   )
 }
 
-/** Toast after returning from Stripe Checkout. The plan itself updates via webhook. */
 export function CheckoutNotice({ status }: { status?: string }) {
   useEffect(() => {
     if (status === 'success')

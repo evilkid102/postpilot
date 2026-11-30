@@ -19,7 +19,6 @@ export interface WorkspaceContext {
   limits: PlanLimits
 }
 
-/** Returns the signed-in user, or null. Cached per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient()
   const { data, error } = await supabase.auth.getUser()
@@ -82,7 +81,6 @@ export class PermissionError extends Error {
   }
 }
 
-/** Throws a PermissionError if the caller's role lacks the capability (or it's blocked in demo). */
 export function assertCan(ctx: WorkspaceContext, capability: Capability): void {
   if (ctx.workspace.is_demo && isBlockedInDemo(capability)) {
     throw new PermissionError('This action is disabled in the demo workspace. Sign up to try it.')

@@ -46,7 +46,6 @@ export async function sendEmail(email: OutboundEmail): Promise<DeliveryOutcome> 
   }
 }
 
-/** Subject used for replies so customer responses thread back via the [#n] reference. */
 export function replySubject(subject: string, number: number): string {
   const base = subject.replace(/^(re:\s*)+/i, '').replace(/\s*\[#\d+\]\s*$/, '')
   return `Re: ${base} [#${number}]`

@@ -67,7 +67,6 @@ interface ConfirmDialogProps {
   isPending?: boolean
 }
 
-/** Accessible confirmation for destructive or irreversible actions. */
 export function ConfirmDialog({
   trigger,
   title,

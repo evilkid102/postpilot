@@ -16,7 +16,6 @@ const popSurface =
 const itemBase =
   'relative flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-[13px] outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-muted [&_svg]:size-4 [&_svg]:text-muted-foreground'
 
-// ─── Dropdown menu ──────────────────────────────────────────────────────────
 export const DropdownMenu = Menu.Root
 export const DropdownMenuTrigger = Menu.Trigger
 export const DropdownMenuGroup = Menu.Group
@@ -72,7 +71,6 @@ export function DropdownMenuSeparator() {
   return <Menu.Separator className="bg-border -mx-1 my-1 h-px" />
 }
 
-// ─── Popover ────────────────────────────────────────────────────────────────
 export const Popover = PopoverPrimitive.Root
 export const PopoverTrigger = PopoverPrimitive.Trigger
 
@@ -98,7 +96,6 @@ export function PopoverContent({
   )
 }
 
-// ─── Select ─────────────────────────────────────────────────────────────────
 interface SelectOption {
   value: string
   label: ReactNode
@@ -139,7 +136,6 @@ export function Select({
           className,
         )}
       >
-        {/* Render the label ourselves: Radix only knows item text once the content has mounted. */}
         <SelectPrimitive.Value placeholder={placeholder}>
           <span className="truncate">{options.find((o) => o.value === value)?.label}</span>
         </SelectPrimitive.Value>
@@ -172,7 +168,6 @@ export function Select({
   )
 }
 
-// ─── Tooltip ────────────────────────────────────────────────────────────────
 export const TooltipProvider = TooltipPrimitive.Provider
 
 export function Tooltip({

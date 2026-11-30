@@ -60,7 +60,6 @@ export async function getUnscheduledPosts(workspaceId: string, brandId: string |
   return data
 }
 
-/** A single post with everything the editor needs. 404s for other tenants' posts. */
 export async function getPostDetail(workspaceId: string, postId: string) {
   if (!isUuid(postId)) notFound()
   const supabase = await createClient()

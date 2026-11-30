@@ -24,10 +24,6 @@ interface Received {
   body: string
 }
 
-/**
- * End-to-end publishing: approved post → queue → signed HTTP delivery to a real local receiver →
- * post marked published. Covers retries with backoff, dead-lettering and idempotent delivery ids.
- */
 describe.skipIf(!hasDatabase)('webhook publishing queue', () => {
   let user: TestUser
   let ws: { id: string }
@@ -163,7 +159,6 @@ describe.skipIf(!hasDatabase)('webhook publishing queue', () => {
     expect(job).toMatchObject({ status: 'failed', attempts: 1, response_status: 503 })
     expect(new Date(job.next_attempt_at).getTime()).toBeGreaterThan(Date.now())
 
-    // Fast-forward through the remaining attempts.
     for (let i = 0; i < 2; i++) {
       await admin()
         .from('publish_jobs')
@@ -180,7 +175,6 @@ describe.skipIf(!hasDatabase)('webhook publishing queue', () => {
       .single()
     expect(post).toEqual({ status: 'approved', publish_error: 'Receiver responded with HTTP 503.' })
 
-    // A person retries once the receiver is fixed; the same delivery id is reused (idempotent).
     respondWith = 200
     const ids = new Set(received.map((r) => r.headers['idempotency-key']))
     await user.client.rpc('retry_publish_job', { p_job: job.id })

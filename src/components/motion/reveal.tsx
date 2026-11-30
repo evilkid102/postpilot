@@ -11,11 +11,9 @@ interface RevealProps {
   children: ReactNode
   className?: string
   delay?: number
-  /** Animate when scrolled into view (landing pages) rather than on mount (app screens). */
   onScroll?: boolean
 }
 
-/** Subtle fade + rise. Falls back to a plain fade when the user prefers reduced motion. */
 export function Reveal({ children, className, delay = 0, onScroll = false }: RevealProps) {
   const shouldReduce = useReducedMotion()
   const initial = { opacity: 0, y: shouldReduce ? 0 : OFFSET_PX }
@@ -44,7 +42,6 @@ const containerVariants: Variants = {
   show: { transition: { staggerChildren: STAGGER_S } },
 }
 
-/** Staggers its StaggerItem children — used for KPI rows and card grids. */
 export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <motion.div className={className} variants={containerVariants} initial="hidden" animate="show">

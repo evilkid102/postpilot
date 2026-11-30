@@ -47,7 +47,6 @@ export const brandSchema = z.object({
 })
 export type BrandValues = z.input<typeof brandSchema>
 
-/** Post content as edited in the composer. Times arrive as ISO strings from the browser. */
 export const postSchema = z.object({
   brandId: z.string().uuid('Choose a client'),
   title: z.string().trim().min(1, 'Give the post a working title').max(140),
@@ -96,7 +95,6 @@ export const briefSchema = z.object({
   count: z.coerce.number().int().min(1).max(MAX_DRAFTS_PER_BRIEF),
   channels: z.array(channel).min(1, 'Pick at least one channel').max(5),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a start date'),
-  /** Minutes east of UTC from the browser, so "9am" means 9am for the planner. */
   tzOffsetMinutes: z.coerce.number().int().min(-840).max(840).default(0),
 })
 
@@ -105,7 +103,6 @@ export const portalBrandingSchema = z.object({
   portalAccent: z.union([hexColor, z.literal('')]).default(''),
 })
 
-/** Turns a workspace name into a URL-safe slug suggestion. */
 export function slugify(name: string): string {
   const slug = name
     .toLowerCase()

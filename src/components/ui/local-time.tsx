@@ -9,7 +9,6 @@ const PRESETS = {
   day: { weekday: 'long', day: 'numeric', month: 'short' },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>
 
-/** A timestamp in the viewer's own time zone and locale, rendered after hydration. */
 export function LocalTime({
   iso,
   format = 'short',

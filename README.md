@@ -20,13 +20,13 @@ Requirements: Node 20.11+, pnpm 9, Docker Desktop.
 
 ```bash
 pnpm install
-pnpm db:start                      # local Supabase (ports 573xx)
-pnpm db:reset                      # migrations + demo agency with three client brands
-cp .env.example .env.local         # then paste values from `npx supabase status`
-pnpm dev                           # http://localhost:3000
+pnpm db:start
+pnpm db:reset
+cp .env.example .env.local
+pnpm dev
 ```
 
-Sign in with `demo@postpilot.test` / `demo-password-123` (or **Explore the live demo**). To see the
+Fill `.env.local` from `npx supabase status`, open http://localhost:3000 and sign in with `demo@postpilot.test` / `demo-password-123` (or **Explore the live demo**). To see the
 client side, open `/review/demo-client-review-blue-fern-cafe`. Password-reset mail appears in
 Mailpit at http://127.0.0.1:57324.
 

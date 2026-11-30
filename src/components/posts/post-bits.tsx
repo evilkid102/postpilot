@@ -28,7 +28,6 @@ export function StatusBadge({ status, className }: { status: PostStatus; classNa
   )
 }
 
-/** Left border colour for calendar cards, keyed by status. */
 export const STATUS_BAR: Record<PostStatus, string> = {
   draft: 'border-l-zinc-300 dark:border-l-zinc-600',
   internal_review: 'border-l-violet-500',

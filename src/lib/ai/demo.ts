@@ -1,9 +1,5 @@
 import type { BriefRequest, ContentAi, DraftPost, RewriteRequest } from './types'
 
-/**
- * Deterministic stand-in used when ANTHROPIC_API_KEY is not set. The UI labels its output
- * "Demo AI". It builds drafts from the brief's own sentences rather than pretending to be clever.
- */
 export function createDemoAi(): ContentAi {
   return {
     mode: 'demo',

@@ -7,7 +7,6 @@ import type { PlanTier } from '@/lib/supabase/types'
 type Admin = ReturnType<typeof createAdminClient>
 type PaidPlan = Exclude<PlanTier, 'free'>
 
-/** Returns a Stripe client only when every billing variable is configured. */
 export function getStripe(): Stripe | null {
   const key = optionalEnv('STRIPE_SECRET_KEY')
   if (!key || !priceIds()) return null
@@ -36,10 +35,6 @@ export function planForPrice(priceId: string | undefined): PaidPlan | null {
 
 const ENTITLED_STATUSES = new Set<Stripe.Subscription.Status>(['active', 'trialing', 'past_due'])
 
-/**
- * Mirrors a Stripe subscription into our database and sets the workspace plan.
- * `past_due` keeps access during Stripe's retry window; anything else drops to Free.
- */
 export async function syncSubscription(
   admin: Admin,
   subscription: Stripe.Subscription,

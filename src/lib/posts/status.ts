@@ -59,7 +59,6 @@ const WITHDRAWABLE: readonly PostStatus[] = [
   'approved',
 ]
 
-/** Which buttons to show for a post. Mirrors the RPC rules; the database has the final say. */
 export function availableActions(status: PostStatus, ctx: ActionContext): PostAction[] {
   const isManager = ctx.role === 'owner' || ctx.role === 'admin'
   const actions: PostAction[] = []

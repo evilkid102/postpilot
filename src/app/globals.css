@@ -1,12 +1,5 @@
 @import 'tailwindcss';
 
-/*
- * PostPilot design system
- * Personality: creative, energetic, organised. Signal blue accent with Sunbeam highlights on
- * clean white / near-black zinc neutrals. Bricolage Grotesque for display, Geist for UI.
- * All colours are tokens; components never hard-code hex values.
- */
-
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -15,7 +8,6 @@
   --font-display:
     var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
-  /* Signal: brand accent */
   --color-signal-50: #eff4ff;
   --color-signal-100: #dbe5ff;
   --color-signal-200: #bfd0ff;
@@ -27,7 +19,6 @@
   --color-signal-800: #2236ab;
   --color-signal-900: #213387;
 
-  /* Sunbeam: highlight (never for text on white; use 700+ for text) */
   --color-sunbeam-50: #fff8e6;
   --color-sunbeam-100: #ffefc2;
   --color-sunbeam-200: #ffe08a;
@@ -36,7 +27,6 @@
   --color-sunbeam-500: #f59a0b;
   --color-sunbeam-700: #a85a06;
 
-  /* Ink: navigation surfaces */
   --color-ink-800: #1f1f24;
   --color-ink-900: #141417;
   --color-ink-950: #0c0c0e;
@@ -104,7 +94,6 @@
   }
 }
 
-/* Semantic tokens: light */
 :root {
   --background: var(--color-zinc-50);
   --surface: #ffffff;
@@ -118,7 +107,6 @@
   --accent-foreground: #ffffff;
   --accent-soft: var(--color-signal-50);
   --highlight: var(--color-sunbeam-400);
-  /* Chart series (validated: CVD separation + contrast vs the light surface) */
   --series-1: #3156f5;
   --series-2: #c47500;
   --series-3: #0f9f8a;
@@ -139,7 +127,6 @@
   --accent-foreground: #ffffff;
   --accent-soft: rgb(67 105 247 / 0.16);
   --highlight: var(--color-sunbeam-400);
-  /* Dark-mode steps, validated against the dark surface */
   --series-1: #6b86ff;
   --series-2: #c98216;
   --series-3: #18a08b;
@@ -190,7 +177,6 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
-  /* Money and references: mono with tabular figures so columns line up. */
   .money {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;

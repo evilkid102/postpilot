@@ -3,7 +3,6 @@ import type { PostChannel } from '@/lib/supabase/types'
 
 export const MAX_DRAFTS_PER_BRIEF = 10
 
-/** Structured output from "brief → drafts". Constraints are re-checked by normaliseDrafts. */
 export const draftPlanSchema = z.object({
   posts: z
     .array(
@@ -25,7 +24,6 @@ export interface BriefRequest {
   voice: string
   channels: PostChannel[]
   count: number
-  /** Shortest caption limit across the chosen channels. */
   maxCaptionLength: number
 }
 
@@ -62,7 +60,6 @@ export class AiError extends Error {
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(n)))
 
-/** Makes model output safe to insert: bounded counts, lengths and times, no empty captions. */
 export function normaliseDrafts(
   posts: DraftPost[],
   request: Pick<BriefRequest, 'count' | 'maxCaptionLength'>,

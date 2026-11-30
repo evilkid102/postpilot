@@ -18,7 +18,6 @@ const rowSchema = z.object({
   clicks: z.number().int().min(0).max(2_000_000_000),
 })
 
-/** Rows are parsed in the browser for preview, then re-validated here before the atomic import. */
 export async function importMetrics(slug: string, input: unknown) {
   return runWorkspaceAction(slug, 'metrics.import', async () => {
     const values = z

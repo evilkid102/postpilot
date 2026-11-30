@@ -6,7 +6,6 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ''
 const secretKey = process.env.SUPABASE_SECRET_KEY ?? ''
 
-/** True only when credentials are configured *and* the local Supabase is actually up. */
 async function isReachable(): Promise<boolean> {
   if (!url || !publishableKey || !secretKey) return false
   try {
@@ -20,7 +19,6 @@ async function isReachable(): Promise<boolean> {
   }
 }
 
-/** Integration tests run against a live Supabase (pnpm db:start); otherwise they are skipped. */
 export const hasDatabase = await isReachable()
 
 export type Client = SupabaseClient<Database>
@@ -37,7 +35,6 @@ export interface TestUser {
   client: Client
 }
 
-/** Creates a confirmed user and returns a client authenticated as them (anon key + user JWT → RLS applies). */
 export async function createUser(name: string): Promise<TestUser> {
   const email = `${name}-${randomUUID().slice(0, 8)}@test.postpilot.local`
   const password = `pw-${randomUUID()}`
@@ -66,7 +63,6 @@ export async function createWorkspace(user: TestUser, name: string) {
 export async function deleteUsers(users: TestUser[]): Promise<void> {
   const db = admin()
   for (const u of users) {
-    // Fail loudly: a silent cleanup failure would hide cascade/trigger regressions.
     const { error: wsError } = await db.from('workspaces').delete().eq('owner_id', u.id)
     if (wsError) throw wsError
     const { error: userError } = await db.auth.admin.deleteUser(u.id)
@@ -74,7 +70,6 @@ export async function deleteUsers(users: TestUser[]): Promise<void> {
   }
 }
 
-/** A client with no session: what the public client portal runs as. */
 export function anon(): Client {
   return createClient<Database>(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },

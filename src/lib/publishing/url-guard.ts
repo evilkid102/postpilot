@@ -51,7 +51,6 @@ export interface UrlGuardOptions {
 const defaultResolve = async (host: string) =>
   (await lookup(host, { all: true, verbatim: true })).map((r) => r.address)
 
-/** Parses and checks a webhook URL. Throws UnsafeUrlError with a user-facing message. */
 export async function assertSafeWebhookUrl(raw: string, opts: UrlGuardOptions): Promise<URL> {
   let url: URL
   try {

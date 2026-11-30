@@ -21,7 +21,6 @@ export function can(role: MemberRole, capability: Capability): boolean {
   return (CAPABILITIES[capability] as readonly MemberRole[]).includes(role)
 }
 
-/** Disabled in the shared public demo so visitors can't break it for each other. */
 const DEMO_BLOCKED: readonly Capability[] = [
   'workspace.delete',
   'workspace.settings',

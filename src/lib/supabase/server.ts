@@ -22,10 +22,7 @@ export async function createClient() {
           for (const { name, value, options } of cookiesToSet) {
             cookieStore.set(name, value, options)
           }
-        } catch {
-          // Called from a Server Component, where cookies are read-only. The proxy refreshes the
-          // session on every request, so this is safe to ignore here.
-        }
+        } catch {}
       },
     },
   })

@@ -2,15 +2,11 @@ import type { PostChannel } from '@/lib/supabase/types'
 
 export interface ChannelMeta {
   label: string
-  /** Caption length limit we validate against (characters). */
   maxLength: number
-  /** Optional hashtag limit enforced by the network. */
   maxHashtags?: number
-  /** Short monogram for previews and chips (no third-party logos). */
   short: string
 }
 
-/** Limits from each network's public documentation as of late 2026. Re-check before launch. */
 export const CHANNELS: Record<PostChannel, ChannelMeta> = {
   instagram: { label: 'Instagram', maxLength: 2200, maxHashtags: 30, short: 'IG' },
   facebook: { label: 'Facebook', maxLength: 5000, short: 'FB' },
@@ -38,7 +34,6 @@ export interface CaptionIssue {
 
 const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' })
 
-/** Counts characters the way people see them (an emoji is 1), not UTF-16 code units. */
 export function visibleLength(text: string): number {
   return Array.from(segmenter.segment(text)).length
 }
@@ -47,7 +42,6 @@ export function countHashtags(text: string): number {
   return (text.match(/(^|\s)#[\p{L}\p{N}_]+/gu) ?? []).length
 }
 
-/** Per-channel problems with a caption. An empty array means it fits everywhere. */
 export function checkCaption(caption: string, channels: readonly PostChannel[]): CaptionIssue[] {
   const length = visibleLength(caption)
   const hashtags = countHashtags(caption)

@@ -13,7 +13,6 @@ export function AuthHeading({ title, subtitle }: { title: string; subtitle: Reac
   )
 }
 
-/** Animated, screen-reader-announced form-level error. */
 export function FormError({ message }: { message: string | null }) {
   return (
     <AnimatePresence initial={false}>

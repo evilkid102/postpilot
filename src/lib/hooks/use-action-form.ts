@@ -15,10 +15,6 @@ type Result<T> =
   | { ok: true; data: T }
   | { ok: false; error: string; code: string; fieldErrors?: Record<string, string> }
 
-/**
- * React Hook Form + Zod on the client, the same schema re-validated in the server action.
- * Server field errors are mapped back onto the form; other errors become `formError`.
- */
 export function useActionForm<TSchema extends z.ZodType<FieldValues>, TResult>(options: {
   schema: TSchema
   defaultValues: DefaultValues<z.input<TSchema> & FieldValues>
@@ -26,8 +22,6 @@ export function useActionForm<TSchema extends z.ZodType<FieldValues>, TResult>(o
   onSuccess?: (data: TResult) => void
 }) {
   const form = useForm<z.input<TSchema> & FieldValues, unknown, z.output<TSchema> & FieldValues>({
-    // zodResolver's generics can't be inferred from a generic schema param; the runtime contract
-    // (input → output of this exact schema) is what the cast asserts.
     resolver: zodResolver(options.schema as never) as unknown as Resolver<
       z.input<TSchema> & FieldValues,
       unknown,

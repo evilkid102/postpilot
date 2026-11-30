@@ -13,7 +13,6 @@ const tokenSchema = z
   .max(128)
   .regex(/^[A-Za-z0-9_-]+$/)
 
-/** Public endpoints: the token is the credential; the database checks it on every call. */
 async function guarded<T>(
   token: string,
   name: string,

@@ -50,7 +50,6 @@ export async function deleteWorkspace(slug: string, confirmation: string) {
   return result
 }
 
-/** Client-portal branding (Pro+). The portal also ignores it on plans without the feature. */
 export async function updatePortalBranding(slug: string, input: unknown) {
   return runWorkspaceAction(slug, 'settings.portal_branding', async (ctx) => {
     assertCan(ctx, 'workspace.settings')

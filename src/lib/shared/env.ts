@@ -15,7 +15,6 @@ export function requireEnv(
   return value
 }
 
-/** Returns the variable if set and non-empty, otherwise undefined. */
 export function optionalEnv(
   name: string,
   source: Record<string, string | undefined> = process.env,

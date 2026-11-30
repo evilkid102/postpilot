@@ -42,7 +42,6 @@ export default async function PostsPage({
     .limit(MAX_ROWS)
   if (status) query = query.eq('status', status)
   if (brandId) query = query.eq('brand_id', brandId)
-  // Escape LIKE wildcards so a search for "50%" means the literal text.
   if (q) query = query.ilike('title', `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
   if (isDay(sp.from)) query = query.gte('scheduled_at', `${sp.from}T00:00:00`)
   if (isDay(sp.to))

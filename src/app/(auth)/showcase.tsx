@@ -27,7 +27,6 @@ const ROWS = [
   },
 ] as const
 
-/** Decorative product glimpse on auth pages. Hidden on small screens and from assistive tech. */
 export function AuthShowcase() {
   const shouldReduce = useReducedMotion()
   return (

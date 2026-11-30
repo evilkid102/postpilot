@@ -29,7 +29,6 @@ export async function startCheckout(slug: string, plan: unknown) {
       .eq('workspace_id', ctx.workspace.id)
       .maybeSingle()
     if (existing?.stripe_subscription_id && existing.status !== 'canceled') {
-      // Plan changes for existing subscribers go through the portal (proration handled by Stripe).
       return fail(
         'conflict',
         'You already have a subscription. Use “Manage billing” to change plans.',

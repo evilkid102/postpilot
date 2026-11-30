@@ -11,10 +11,6 @@ import {
   type TestUser,
 } from './helpers'
 
-/**
- * Database-level guarantees for PostPilot: tenant isolation, the approval state machine, and the
- * token-scoped client portal. These hold no matter what the UI does.
- */
 describe.skipIf(!hasDatabase)('PostPilot isolation & approval workflow', () => {
   let alice: TestUser
   let bob: TestUser
@@ -194,13 +190,11 @@ describe.skipIf(!hasDatabase)('PostPilot isolation & approval workflow', () => {
       p_approve: true,
       p_name: 'Maya',
     })
-    // Rescheduling alone keeps the approval…
     await alice.client
       .from('posts')
       .update({ scheduled_at: new Date(Date.now() + 86_400_000).toISOString() })
       .eq('id', p.id)
     expect((await status(p.id))?.status).toBe('approved')
-    // …but changing the content does not.
     await alice.client.from('posts').update({ caption: 'Different words' }).eq('id', p.id)
     expect(await status(p.id)).toEqual({ status: 'draft', revision: p.revision + 1 })
   })
@@ -233,7 +227,7 @@ describe.skipIf(!hasDatabase)('PostPilot isolation & approval workflow', () => {
   })
 
   test('a review link only exposes its own brand, and revoked or bogus tokens see nothing', async () => {
-    const other = await brand(alice, wsA.id, 'Second brand').catch(() => null) // free plan: 1 brand
+    const other = await brand(alice, wsA.id, 'Second brand').catch(() => null)
     expect(other).toBeNull()
     const pB = await post(bob, wsB.id, brandB)
     await bob.client.rpc('submit_post', { p_post: pB.id })

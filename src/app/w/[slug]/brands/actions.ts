@@ -79,7 +79,6 @@ export async function setBrandArchived(slug: string, brandId: string, isArchived
   })
 }
 
-/** Creates a review link and returns its URL. The token is shown once and stored only as a hash. */
 export async function createReviewLink(slug: string, brandId: string, input: unknown) {
   return runWorkspaceAction(slug, 'review_links.create', async () => {
     const values = reviewLinkSchema.parse(input)

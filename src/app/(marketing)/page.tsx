@@ -30,7 +30,6 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
-/** Public, fixed demo token seeded by `seed_demo_workspace`. It only works when the demo is set up. */
 const DEMO_REVIEW_PATH = '/review/demo-client-review-blue-fern-cafe'
 
 const STEPS = [

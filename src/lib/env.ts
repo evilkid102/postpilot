@@ -1,9 +1,5 @@
 import { optionalEnv, requireEnv } from '@/lib/shared'
 
-/**
- * Central, typed access to configuration. Public values are inlined by Next at build time, so they
- * must be referenced as literal `process.env.NEXT_PUBLIC_*` expressions.
- */
 export const publicEnv = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
@@ -19,7 +15,6 @@ export function assertPublicSupabaseEnv(): { url: string; key: string } {
   return { url: publicEnv.supabaseUrl, key: publicEnv.supabasePublishableKey }
 }
 
-/** Server-only feature flags derived from which integrations have credentials. */
 export const features = {
   get ai() {
     return Boolean(optionalEnv('ANTHROPIC_API_KEY'))
@@ -35,7 +30,6 @@ export const features = {
       optionalEnv('STRIPE_PRICE_BUSINESS'),
     )
   },
-  /** Webhook publishing needs a key to encrypt destination signing secrets. */
   get publishing() {
     return Boolean(optionalEnv('CONNECTIONS_ENCRYPTION_KEY'))
   },

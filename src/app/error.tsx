@@ -3,7 +3,6 @@
 import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
-/** Error boundary for route segments. Shows a safe message; details stay in server logs. */
 export default function ErrorPage({
   error,
   reset,

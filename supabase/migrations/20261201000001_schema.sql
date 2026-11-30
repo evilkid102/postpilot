@@ -1,5 +1,3 @@
--- PostPilot core schema. Workspaces are agencies (or in-house teams); brands are the clients whose
--- content they plan. Every tenant table carries workspace_id; post children use composite FKs so a
 -- row can never point at another agency's brand or post.
 
 create extension if not exists pgcrypto with schema extensions;
@@ -11,7 +9,6 @@ create type public.post_status as enum ('draft', 'internal_review', 'client_revi
 create type public.post_channel as enum ('instagram', 'facebook', 'linkedin', 'tiktok', 'x');
 create type public.publish_job_status as enum ('queued', 'running', 'succeeded', 'failed', 'dead');
 
--- ─── Plans ──────────────────────────────────────────────────────────────────
 create table public.plan_limits (
   plan public.plan_tier primary key,
   price_monthly_cents integer not null,
@@ -27,7 +24,6 @@ insert into public.plan_limits values
   ('pro',      2500, 3,  5,  500,  500,  true,  false),
   ('business', 8900, 10, 25, null, 3000, true,  true);
 
--- ─── Identity & tenancy ─────────────────────────────────────────────────────
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   email text not null,
@@ -54,7 +50,6 @@ create table public.workspaces (
   plan public.plan_tier not null default 'free' references public.plan_limits (plan),
   status public.workspace_status not null default 'active',
   is_demo boolean not null default false,
-  -- Client portal branding (Pro+). Applied by portal_get only when the plan allows it.
   portal_name text check (portal_name is null or char_length(portal_name) between 2 and 80),
   portal_accent text check (portal_accent is null or portal_accent ~ '^#[0-9a-fA-F]{6}$'),
   created_at timestamptz not null default now(),
@@ -85,7 +80,6 @@ create table public.invitations (
 );
 create unique index invitations_pending_idx on public.invitations (workspace_id, email) where accepted_at is null;
 
--- ─── Brands (the clients an agency plans content for) ──────────────────────
 create table public.brands (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces (id) on delete cascade,
@@ -101,7 +95,6 @@ create table public.brands (
 );
 create index brands_ws_idx on public.brands (workspace_id);
 
--- ─── Posts ──────────────────────────────────────────────────────────────────
 create table public.posts (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null,
@@ -112,7 +105,6 @@ create table public.posts (
   scheduled_at timestamptz,
   status public.post_status not null default 'draft',
   media_paths text[] not null default '{}' check (cardinality(media_paths) <= 10),
-  -- Bumped on every content change; a client decision must name the revision it saw.
   revision integer not null default 1,
   ai_generated boolean not null default false,
   approved_at timestamptz,
@@ -160,7 +152,6 @@ create table public.post_events (
 );
 create index post_events_post_idx on public.post_events (post_id, created_at);
 
--- ─── Client review links (token stored as a SHA-256 hash only) ─────────────
 create table public.review_links (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null,
@@ -176,9 +167,6 @@ create table public.review_links (
 );
 create index review_links_brand_idx on public.review_links (brand_id);
 
--- ─── Publishing: connections + job queue ────────────────────────────────────
--- v1 ships one working destination: a signed webhook (Zapier, Make, n8n, custom). Native network
--- adapters need platform app review and are listed in the UI as "Requires platform approval".
 create table public.publish_connections (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null,
@@ -219,7 +207,6 @@ create table public.publish_jobs (
 create index publish_jobs_due_idx on public.publish_jobs (next_attempt_at) where status in ('queued', 'failed');
 create index publish_jobs_ws_idx on public.publish_jobs (workspace_id, created_at desc);
 
--- ─── Imported analytics ─────────────────────────────────────────────────────
 create table public.metric_imports (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null,
@@ -249,7 +236,6 @@ create table public.post_metrics (
 create index post_metrics_brand_date_idx on public.post_metrics (brand_id, date);
 create index post_metrics_ws_date_idx on public.post_metrics (workspace_id, date);
 
--- ─── Usage, billing, audit ──────────────────────────────────────────────────
 create table public.usage_counters (
   workspace_id uuid not null references public.workspaces (id) on delete cascade,
   period date not null,
@@ -279,7 +265,6 @@ create table public.activity_log (
 );
 create index activity_ws_idx on public.activity_log (workspace_id, created_at desc);
 
--- ─── Triggers ───────────────────────────────────────────────────────────────
 create or replace function public.touch_updated_at()
 returns trigger language plpgsql set search_path = '' as $$
 begin
@@ -318,7 +303,6 @@ end;
 $$;
 create trigger memberships_protect_owner before update or delete on public.memberships for each row execute function public.protect_owner_membership();
 
--- Brand cap per plan, and internal approval only on plans that include it.
 create or replace function public.enforce_brand_rules()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare cap integer; used integer; allows_internal boolean;
@@ -338,7 +322,6 @@ end;
 $$;
 create trigger brands_rules before insert or update on public.brands for each row execute function public.enforce_brand_rules();
 
--- Scheduled-post cap per calendar month (UTC) of the scheduled date.
 create or replace function public.enforce_schedule_limit()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare cap integer; used integer; month_start timestamptz;
@@ -360,8 +343,6 @@ end;
 $$;
 create trigger posts_schedule_limit before insert or update of scheduled_at on public.posts for each row execute function public.enforce_schedule_limit();
 
--- Content edits: published posts are frozen; editing an approved post sends it back to draft;
--- any content change bumps the revision so a stale client approval is rejected.
 create or replace function public.guard_post_content()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare content_changed boolean;

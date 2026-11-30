@@ -23,13 +23,11 @@ export interface PublishPayload {
   brand: { id: string; name: string }
 }
 
-/** Stripe-style signature: `t=<unix>,v1=<hex hmac_sha256(secret, "<t>.<body>")>`. */
 export function signPayload(secret: string, body: string, timestamp: number): string {
   const mac = createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex')
   return `t=${timestamp},v1=${mac}`
 }
 
-/** Reference verifier for receivers (also used in tests). */
 export function verifySignature(
   secret: string,
   body: string,
@@ -51,7 +49,6 @@ export type DeliveryOutcome =
   | { ok: true; status: number }
   | { ok: false; status: number | null; error: string; retryable: boolean }
 
-/** 408/425/429 and 5xx are worth retrying; other 4xx mean the receiver rejected the payload. */
 export function classifyStatus(status: number): DeliveryOutcome {
   if (status >= 200 && status < 300) return { ok: true, status }
   const retryable = status >= 500 || status === 408 || status === 425 || status === 429

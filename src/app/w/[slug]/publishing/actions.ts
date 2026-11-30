@@ -54,7 +54,6 @@ async function ownConnection(ctx: WorkspaceContext, connectionId: string) {
   return data
 }
 
-/** Creates or updates a brand's webhook. Returns the signing secret only when a new one is made. */
 export async function saveConnection(slug: string, brandId: string, input: unknown) {
   return runWorkspaceAction(slug, 'publishing.save', async (ctx) => {
     assertCan(ctx, 'publishing.manage')
@@ -145,7 +144,6 @@ export async function deleteConnection(slug: string, connectionId: string) {
   })
 }
 
-/** Sends a signed `ping` so the user can check their receiver before real posts go out. */
 export async function sendTestEvent(slug: string, connectionId: string) {
   return runWorkspaceAction(slug, 'publishing.test', async (ctx) => {
     assertCan(ctx, 'publishing.manage')

@@ -1,6 +1,5 @@
 'use client'
 
-/** Last-resort boundary when the root layout itself fails. Must render its own <html>. */
 export default function GlobalError({
   reset,
 }: {

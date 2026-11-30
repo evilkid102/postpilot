@@ -33,7 +33,6 @@ export async function inviteMember(slug: string, input: unknown) {
         .is('accepted_at', null)
         .gt('expires_at', new Date().toISOString()),
     ])
-    // Pending invites count toward seats so a plan can't be oversubscribed by invites.
     const seats = checkLimit((members ?? 0) + (pending ?? 0), ctx.limits.seats)
     if (!seats.allowed)
       return fail(

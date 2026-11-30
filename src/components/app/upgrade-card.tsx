@@ -2,7 +2,6 @@ import { Lock } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
-/** Shown in place of a gated feature: explains what unlocks it rather than hiding it. */
 export function UpgradeCard({
   slug,
   plan,

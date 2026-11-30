@@ -27,7 +27,6 @@ export interface BriefBrand {
   defaultChannels: PostChannel[]
 }
 
-/** "Brief → a week of drafts". Drafts land on the calendar for the team to edit before review. */
 export function BriefDialog({
   slug,
   brands,

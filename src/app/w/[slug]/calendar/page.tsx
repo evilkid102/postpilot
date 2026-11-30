@@ -44,7 +44,6 @@ export default async function CalendarPage({
   const brands = await getBrands(ctx.workspace.id)
   const brandId = isUuid(sp.brand) && brands.some((b) => b.id === sp.brand) ? sp.brand : null
   const anchor = parseMonthParam(sp.month)
-  // Generous UTC window around the grid; the browser buckets posts into its own local days.
   const monthStartUtc = Date.UTC(anchor.getFullYear(), anchor.getMonth(), 1)
   const range = {
     from: new Date(monthStartUtc - 8 * DAY_MS),

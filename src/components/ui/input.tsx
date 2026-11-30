@@ -30,7 +30,6 @@ interface FieldProps {
   className?: string
 }
 
-/** Label + control + hint/error, wired up for screen readers via aria-describedby ids. */
 export function Field({ label, htmlFor, error, hint, children, className }: FieldProps) {
   return (
     <div className={cn('grid gap-1.5', className)}>

@@ -16,10 +16,6 @@ export interface PreviewProps {
   scheduledAt?: string | null
 }
 
-/**
- * Approximate, logo-free renderings of how each network lays out a post, so clients review
- * something close to reality. Truncation points mirror each network's "see more" behaviour.
- */
 export function PostPreview(props: PreviewProps) {
   const Layout = LAYOUTS[props.channel]
   return (
@@ -82,7 +78,6 @@ function Caption({ text, clampAt, name }: { text: string; clampAt: number; name?
   )
 }
 
-/** Renders hashtags and @mentions in link colour, like the networks do. */
 function highlight(text: string) {
   return text.split(/((?:^|\s)[#@][\p{L}\p{N}_]+)/u).map((part, i) =>
     /^\s?[#@]/.test(part) ? (

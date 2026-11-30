@@ -1,6 +1,5 @@
 import { Skeleton } from '@/components/ui/card'
 
-/** Generic page skeleton shown while a workspace page streams in. */
 export default function Loading() {
   return (
     <div

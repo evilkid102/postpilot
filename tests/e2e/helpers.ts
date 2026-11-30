@@ -16,7 +16,6 @@ export async function signIn(page: Page, email: string, password: string): Promi
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
-/** Signs up a brand-new user and creates their first workspace. Returns the workspace slug. */
 export async function signUpWithWorkspace(
   page: Page,
   opts: { email: string; password: string; workspace: string },
@@ -27,7 +26,6 @@ export async function signUpWithWorkspace(
   await page.getByLabel('Password').fill(opts.password)
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page).toHaveURL(/\/onboarding/)
-  // Unique per run so workspace URLs never collide with data left by earlier runs.
   await page
     .getByLabel('Company or team name')
     .fill(`${opts.workspace} ${randomUUID().slice(0, 5)}`)
@@ -37,7 +35,6 @@ export async function signUpWithWorkspace(
   return slug
 }
 
-/** Polls the local Mailpit inbox for the newest email to `to` and returns its text body. */
 export async function latestEmailText(to: string): Promise<string> {
   for (let attempt = 0; attempt < 20; attempt++) {
     const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)

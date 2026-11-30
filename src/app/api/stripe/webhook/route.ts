@@ -54,7 +54,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true })
   } catch (err) {
     console.error('[stripe.webhook]', event.type, err instanceof Error ? err.message : 'unknown')
-    // 500 makes Stripe retry, which is what we want for transient database errors.
     return NextResponse.json({ error: 'Handler failed' }, { status: 500 })
   }
 }

@@ -1,5 +1,3 @@
--- Reporting (SECURITY INVOKER → RLS applies) and the demo seeder (service role only).
-
 create or replace function public.pp_overview(ws uuid, p_brand uuid default null)
 returns jsonb language sql stable security invoker set search_path = '' as $$
   with p as (select * from public.posts where workspace_id = ws and (p_brand is null or brand_id = p_brand)),
@@ -82,10 +80,6 @@ grant execute on function public.metrics_daily(uuid, uuid, integer) to authentic
 grant execute on function public.metrics_by_channel(uuid, uuid, integer) to authenticated;
 grant execute on function public.top_posts(uuid, uuid, integer, integer) to authenticated;
 
--- ─── Demo seeder ────────────────────────────────────────────────────────────
--- A fictional agency with three client brands: three weeks of published history (with imported
--- metrics) and three weeks ahead in every approval state. The Blue Fern review link uses a fixed,
--- public token so visitors can try the client portal: DEMO ONLY.
 create or replace function public.seed_demo_workspace(p_owner uuid, p_members uuid[] default '{}')
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare
@@ -180,7 +174,6 @@ begin
         insert into public.post_events (workspace_id, post_id, from_status, to_status, actor_id, actor_name, note, created_at)
         values (ws, post, 'approved', 'published', p_owner, owner_name, 'Marked as published manually', v_at);
         update public.posts set published_at = v_at, published_url = 'https://example.com/demo/' || k || '/' || i where id = post;
-        -- Fictional metrics for the demo, as if imported from each network's CSV export.
         for md in 0..6 loop
           imps := (350 + random() * 1400)::integer / (md + 1);
           insert into public.post_metrics (workspace_id, brand_id, post_id, channel, date, url, impressions, engagements, clicks)
@@ -193,7 +186,6 @@ begin
         insert into public.post_comments (workspace_id, post_id, author_id, author_name, is_internal, body, created_at)
         values (ws, post, p_owner, owner_name, true, 'Waiting on final photos from the shoot before we lock this in.', now() - interval '2 days');
       end if;
-      -- Status is set last so the content guard and limits see the final shape.
       update public.posts set status = v_status where id = post;
     end loop;
 

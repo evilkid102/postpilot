@@ -68,7 +68,6 @@ export interface WeeklyPoint {
   published: number
 }
 
-/** Posts per week by workflow stage. Same unit (posts), so one axis, grouped bars. */
 export function WeeklyChart({ data }: { data: WeeklyPoint[] }) {
   return (
     <figure>
@@ -136,7 +135,6 @@ export function WeeklyChart({ data }: { data: WeeklyPoint[] }) {
   )
 }
 
-/** One measure over time (impressions or engagements). A single series needs no legend box. */
 export function MetricAreaChart({
   data,
   dataKey,
@@ -208,7 +206,6 @@ export function MetricAreaChart({
   )
 }
 
-/** Horizontal bars with direct value labels: one measure across channels. */
 export function ChannelBars({
   data,
 }: {

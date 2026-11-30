@@ -64,7 +64,7 @@ describe('calendar', () => {
   })
 
   test('pads the first week with the previous month', () => {
-    const grid = monthGrid(new Date(2026, 11, 1)) // Dec 2026 starts on a Tuesday
+    const grid = monthGrid(new Date(2026, 11, 1))
     expect(dayKey(grid[0]![0]!)).toBe('2026-11-30')
   })
 

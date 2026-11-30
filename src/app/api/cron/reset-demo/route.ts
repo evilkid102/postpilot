@@ -3,10 +3,6 @@ import { timingSafeEqual } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
-/**
- * Rebuilds the public demo workspace. Called nightly by Vercel Cron (see vercel.json), which sends
- * `Authorization: Bearer $CRON_SECRET`. Keeps any existing demo team members.
- */
 export async function GET(request: NextRequest) {
   const secret = optionalEnv('CRON_SECRET')
   const demoEmail = optionalEnv('DEMO_USER_EMAIL')

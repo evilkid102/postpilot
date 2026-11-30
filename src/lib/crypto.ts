@@ -4,7 +4,6 @@ const ALGORITHM = 'aes-256-gcm'
 const IV_BYTES = 12
 const VERSION = 'v1'
 
-/** Parses a 32-byte key given as 64 hex characters or base64. Returns null when unset. */
 export function parseEncryptionKey(raw: string | undefined): Buffer | null {
   if (!raw) return null
   const key = /^[0-9a-f]{64}$/i.test(raw) ? Buffer.from(raw, 'hex') : Buffer.from(raw, 'base64')
@@ -22,7 +21,6 @@ export function requireEncryptionKey(): Buffer {
   return key
 }
 
-/** AES-256-GCM. Output: v1.<iv>.<tag>.<ciphertext>, each part base64url. */
 export function encryptSecret(plaintext: string, key: Buffer): string {
   const iv = randomBytes(IV_BYTES)
   const cipher = createCipheriv(ALGORITHM, key, iv)
@@ -44,7 +42,6 @@ export function decryptSecret(payload: string, key: Buffer): string {
   return plain.toString('utf8')
 }
 
-/** A fresh webhook signing secret, shown to the user once. */
 export function generateSigningSecret(): string {
   return `whsec_${randomBytes(24).toString('base64url')}`
 }

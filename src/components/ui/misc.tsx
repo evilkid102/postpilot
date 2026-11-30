@@ -6,7 +6,6 @@ import { Switch as SwitchPrimitive } from 'radix-ui'
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-// ─── Avatar ─────────────────────────────────────────────────────────────────
 const AVATAR_TONES = [
   'bg-signal-100 text-signal-800',
   'bg-sky-100 text-sky-800',
@@ -52,7 +51,6 @@ export function Avatar({
   )
 }
 
-// ─── Switch ─────────────────────────────────────────────────────────────────
 export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrimitive.Root>) {
   return (
     <SwitchPrimitive.Root
@@ -67,7 +65,6 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
   )
 }
 
-// ─── Segmented tabs with a sliding indicator ────────────────────────────────
 interface SegmentedProps<T extends string> {
   value: T
   onChange: (value: T) => void
@@ -124,7 +121,6 @@ export function Segmented<T extends string>({
   )
 }
 
-// ─── Empty state ────────────────────────────────────────────────────────────
 export function EmptyState({
   icon,
   title,

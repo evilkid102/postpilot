@@ -16,7 +16,6 @@ export default async function WorkspaceLayout({
   const ctx = await getWorkspaceContext(slug)
   const supabase = await createClient()
   const ws = ctx.workspace.id
-  // Managers see internal sign-offs in their queue; everyone sees requested changes.
   const queueStatuses = can(ctx.role, 'posts.review_internal')
     ? (['internal_review', 'changes_requested'] as const)
     : (['changes_requested'] as const)
@@ -61,7 +60,6 @@ export default async function WorkspaceLayout({
       counts={{ approvals: approvals ?? 0, publishFailures: failures ?? 0 }}
       aiMode={features.ai ? 'live' : 'demo'}
       notifications={(activity ?? [])
-        // Your own actions aren't news; client decisions (no actor) always are.
         .filter((a) => a.actor_id !== ctx.user.id)
         .slice(0, 12)
         .map((a) => ({

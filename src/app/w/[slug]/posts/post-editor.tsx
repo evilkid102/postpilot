@@ -51,7 +51,6 @@ const REWRITES = [
   ['cta', 'Add a call to action'],
 ] as const
 
-/** ISO → value for <input type="datetime-local"> in the viewer's zone. */
 function toLocalInput(iso: string | null): string {
   if (!iso) return ''
   const d = new Date(iso)
@@ -112,7 +111,7 @@ export function PostEditor({
   function changeBrand(id: string) {
     setBrandId(id)
     if (!post) setChannels(brands.find((b) => b.id === id)?.defaultChannels ?? channels)
-    setMedia([]) // media lives under the brand's storage folder
+    setMedia([])
   }
 
   function save(after?: (id: string) => void) {

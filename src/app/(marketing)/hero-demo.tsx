@@ -33,7 +33,6 @@ const POSTS: DemoPost[] = [
   },
 ]
 
-/** Steps: 0 initial → 1 lift → 2 settle on Thursday → 3 client approves. */
 const FINAL_STEP = 3
 const STEP_MS = [1100, 900, 1300]
 

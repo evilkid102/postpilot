@@ -92,7 +92,6 @@ export async function savePost(
   })
 }
 
-/** Calendar drag-and-drop. Rescheduling keeps an existing approval (content is unchanged). */
 export async function reschedulePost(slug: string, postId: string, scheduledAt: string) {
   return runWorkspaceAction(slug, 'posts.reschedule', async (ctx) => {
     const when = z.string().datetime({ offset: true }).parse(scheduledAt)
@@ -157,7 +156,6 @@ export async function markPublished(slug: string, postId: string, url: string) {
   })
 }
 
-/** Queues the approved post for its brand's webhook and runs one worker pass immediately. */
 type PublishOutcome = { status: 'sent' | 'retrying'; error: string | null }
 
 export async function publishNow(
@@ -311,7 +309,6 @@ export async function generateDrafts(slug: string, input: unknown) {
       caption: draft.caption,
       channels: values.channels,
       ai_generated: true,
-      // Local wall-clock time in the planner's zone → UTC.
       scheduled_at: new Date(
         Date.UTC(y, m - 1, d + draft.dayOffset, draft.hour) - values.tzOffsetMinutes * 60_000,
       ).toISOString(),

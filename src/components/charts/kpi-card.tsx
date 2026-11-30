@@ -10,11 +10,8 @@ import { cn } from '@/lib/utils'
 interface KpiCardProps {
   label: string
   value: number | null
-  /** Serializable format kind (functions can't cross the server→client boundary). */
   kind?: 'number' | 'decimal' | 'duration' | 'percent' | 'hours'
-  /** Percent change vs previous period. */
   delta?: number | null
-  /** Whether an increase is good (e.g. CSAT) or bad (e.g. response time). */
   isIncreaseGood?: boolean
   hint?: string
   footer?: ReactNode

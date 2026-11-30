@@ -3,11 +3,6 @@ import { getWorkspaceContext, type WorkspaceContext } from '@/lib/auth/dal'
 import { limiters } from '@/lib/rate-limit'
 import { fail, toActionError, type ActionResult } from './result'
 
-/**
- * Standard wrapper for workspace-scoped server actions:
- * resolves the caller's workspace context (authn + membership), applies a per-user write rate
- * limit, and converts any thrown error into a safe ActionResult.
- */
 export async function runWorkspaceAction<T>(
   slug: string,
   name: string,
@@ -20,7 +15,6 @@ export async function runWorkspaceAction<T>(
     }
     return await fn(ctx)
   } catch (err) {
-    // next/navigation's notFound()/redirect() throw control-flow errors that must propagate.
     if (isNextControlFlow(err)) throw err
     return toActionError(err, name)
   }

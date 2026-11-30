@@ -8,7 +8,6 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 const uuid = z.string().uuid()
 
-/** Every admin action re-verifies the platform-admin flag server-side before using the admin client. */
 async function adminAction(
   name: string,
   fn: (adminId: string) => Promise<ActionResult>,

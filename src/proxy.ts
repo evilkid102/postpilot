@@ -31,7 +31,6 @@ export async function proxy(request: NextRequest) {
     },
   })
 
-  // getClaims() validates the JWT; it must run before any redirect decision.
   const { data } = await supabase.auth.getClaims()
   const isSignedIn = Boolean(data?.claims?.sub)
   const { pathname, search } = request.nextUrl
@@ -43,8 +42,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(login)
   }
   if (isSignedIn && AUTH_PAGES.includes(pathname)) {
-    // A valid JWT can outlive its user (deleted/banned). Confirm with the auth server before
-    // redirecting away from /login, otherwise /login ↔ /onboarding would loop forever.
     const { data: current } = await supabase.auth.getUser()
     if (!current.user) return response
     const home = request.nextUrl.clone()
@@ -57,7 +54,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip static assets, the public widget API, and webhooks (they authenticate themselves).
     '/((?!_next/static|_next/image|favicon.ico|widget.js|api/widget|api/inbound|api/stripe/webhook|api/cron|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 }

@@ -111,7 +111,6 @@ export function CalendarView({
   }
 
   const monthLabel = anchor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
-  // Days and times depend on the viewer's time zone, so the grid renders after hydration.
   if (!isClient)
     return (
       <div
@@ -147,7 +146,6 @@ export function CalendarView({
         </p>
       </div>
 
-      {/* Desktop month grid */}
       <Card className="hidden overflow-hidden md:block">
         <div className="border-border grid grid-cols-7 border-b">
           {WEEKDAYS.map((d) => (
@@ -241,7 +239,6 @@ export function CalendarView({
         ))}
       </Card>
 
-      {/* Mobile agenda */}
       <div className="space-y-4 md:hidden">
         {weeks
           .flat()

@@ -23,7 +23,6 @@ test('public pages, the client portal and app pages fit a phone screen', async (
     await page.goto(`/w/demo${sub}`)
     expect(await overflows(page), `${sub || 'overview'} overflows`).toBe(false)
   }
-  // The calendar becomes an agenda list on phones.
   await page.goto('/w/demo/calendar')
   await expect(
     page.getByRole('link', { name: /Winter routine|Founder note|Bring a friend/ }).first(),

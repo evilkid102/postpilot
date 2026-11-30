@@ -21,10 +21,6 @@ function read(key: string): string | null {
   }
 }
 
-/**
- * Reads a localStorage value as external state (no setState-in-effect, no hydration mismatch:
- * the server snapshot is `serverValue`). Writes notify every subscriber in this tab.
- */
 export function useStoredValue(
   key: string,
   serverValue: string | null = null,
@@ -39,9 +35,7 @@ export function useStoredValue(
       try {
         if (next === null) localStorage.removeItem(key)
         else localStorage.setItem(key, next)
-      } catch {
-        // Storage unavailable (private mode or quota). The UI still works for this view.
-      }
+      } catch {}
       window.dispatchEvent(new Event(CHANGE_EVENT))
     },
     [key],
